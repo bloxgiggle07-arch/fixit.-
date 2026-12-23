@@ -1,0 +1,38 @@
+"use client";
+
+import { useActionState } from "react";
+import { createProblem, updateProblem } from "@/app/actions/content";
+import type { FormState } from "@/app/actions/auth";
+import { CATEGORIES } from "@/lib/constants";
+
+type Values = { title: string; description: string; category: string };
+
+export default function ProblemForm({ id, initial }: { id?: string; initial?: Values }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    id ? updateProblem.bind(null, id) : createProblem, {});
+  const v = state.values ?? initial;
+
+  return (
+    <form action={action} className="card mt-8 space-y-5">
+      <label className="block text-sm">
+        Title
+        <input name="title" required minLength={10} maxLength={120} defaultValue={v?.title}
+          placeholder="What needs fixing?" className="field mt-1" />
+      </label>
+      <label className="block text-sm">
+        Category
+        <select key={v?.category} name="category" required defaultValue={v?.category ?? ""} className="field mt-1">
+          <option value="" disabled>Choose one</option>
+          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+        </select>
+      </label>
+      <label className="block text-sm">
+        Description
+        <textarea name="description" required minLength={20} maxLength={5000} rows={7} defaultValue={v?.description}
+          placeholder="What happened, and what have you already tried?" className="field mt-1" />
+      </label>
+      {state.error && <p role="alert" className="text-sm text-red-400">{state.error}</p>}
+      <button disabled={pending} className="btn-primary">{pending ? "Saving…" : id ? "Save changes" : "Post problem"}</button>
+    </form>
+  );
+}

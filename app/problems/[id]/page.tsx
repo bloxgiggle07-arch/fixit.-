@@ -1,0 +1,118 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import ActionButton from "@/components/ActionButton";
+import EditSolution from "@/components/EditSolution";
+import SolutionForm from "@/components/SolutionForm";
+import { acceptSolution, deleteProblem, deleteSolution, setVote } from "@/app/actions/content";
+import { createClient, getUserId } from "@/lib/supabase/server";
+import { formatDate } from "@/lib/constants";
+
+type Author = { username: string } | null;
+type Detail = {
+  id: string; author_id: string; title: string; description: string; category: string;
+  created_at: string; profiles: Author;
+};
+type Solution = {
+  id: string; author_id: string; body: string; votes: number; accepted: boolean;
+  created_at: string; profiles: Author;
+};
+
+export default async function ProblemPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+
+  const supabase = await createClient();
+  const [userId, found, replies] = await Promise.all([
+    getUserId(),
+    supabase.from("problems")
+      .select("id, author_id, title, description, category, created_at, profiles(username)")
+      .eq("id", id).maybeSingle(),
+    supabase.from("solutions")
+      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username)")
+      .eq("problem_id", id)
+      .order("accepted", { ascending: false }).order("votes", { ascending: false }).order("created_at"),
+  ]);
+  if (found.error || replies.error) throw new Error("Could not load this problem.");
+  if (!found.data) notFound();
+
+  const problem = found.data as unknown as Detail;
+  const solutions = (replies.data ?? []) as unknown as Solution[];
+  const isOwner = userId === problem.author_id;
+  const answeredByOthers = solutions.some((s) => s.author_id !== problem.author_id);
+
+  let voted = new Set<string>();
+  if (userId && solutions.length) {
+    const { data } = await supabase.from("votes").select("solution_id").in("solution_id", solutions.map((s) => s.id));
+    voted = new Set(data?.map((v) => v.solution_id));
+  }
+
+  return (
+    <div className="wrap !max-w-3xl py-12">
+      <Link href="/problems" className="text-sm text-brand hover:underline">← All problems</Link>
+      <article className="animate-rise mt-4 break-words">
+        <p className="text-sm text-violet-300">{problem.category}</p>
+        <h1 className="mt-2 text-3xl font-black">{problem.title}</h1>
+        <p className="mt-2 text-sm text-muted">
+          <Link href={`/u/${problem.profiles?.username}`} className="hover:text-brand">@{problem.profiles?.username}</Link>
+          {" · "}{formatDate(problem.created_at)}
+        </p>
+        <p className="mt-6 whitespace-pre-wrap leading-relaxed">{problem.description}</p>
+      </article>
+
+      {isOwner && (
+        <div className="mt-5 flex flex-wrap items-start gap-3">
+          <Link href={`/problems/${problem.id}/edit`} className="btn-ghost !px-3 !py-2">Edit</Link>
+          {!answeredByOthers && (
+            <ActionButton action={deleteProblem.bind(null, problem.id)} confirmText="Delete this problem?">
+              Delete
+            </ActionButton>
+          )}
+        </div>
+      )}
+
+      <h2 className="mt-12 text-xl font-bold">Solutions ({solutions.length})</h2>
+      {solutions.length === 0 && <p className="mt-3 text-muted">No solutions yet. Can you help?</p>}
+      {solutions.map((s) => {
+        const mine = userId === s.author_id;
+        const hasVoted = voted.has(s.id);
+        return (
+          <div key={s.id} className={`card mt-4 break-words ${s.accepted ? "!border-emerald-500/70" : ""}`}>
+            {s.accepted && <p className="mb-2 text-sm font-semibold text-emerald-400">✓ Accepted solution</p>}
+            <p className="text-sm text-muted">
+              <Link href={`/u/${s.profiles?.username}`} className="hover:text-brand">@{s.profiles?.username}</Link>
+              {" · "}{formatDate(s.created_at)}
+            </p>
+            <p className="mt-3 whitespace-pre-wrap">{s.body}</p>
+            <div className="mt-4 flex flex-wrap items-start gap-3">
+              {userId && !mine ? (
+                <ActionButton action={setVote.bind(null, s.id, !hasVoted)} pressed={hasVoted}
+                  className={`${hasVoted ? "btn-primary" : "btn-ghost"} !px-3 !py-2`}>
+                  ▲ {s.votes}
+                </ActionButton>
+              ) : userId ? (
+                <span className="py-2 text-sm text-muted">▲ {s.votes}</span>
+              ) : (
+                <Link href={`/login?next=/problems/${problem.id}`} className="btn-ghost !px-3 !py-2">▲ {s.votes}</Link>
+              )}
+              {isOwner && !mine && (
+                <ActionButton action={acceptSolution.bind(null, s.id)}>
+                  {s.accepted ? "Undo accept" : "Accept"}
+                </ActionButton>
+              )}
+              {mine && (
+                <>
+                  <ActionButton action={deleteSolution.bind(null, s.id)} confirmText="Delete your solution?">Delete</ActionButton>
+                  <EditSolution id={s.id} body={s.body} />
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })}
+
+      {userId ? <SolutionForm problemId={problem.id} /> : (
+        <Link href={`/login?next=/problems/${problem.id}`} className="btn-primary mt-6">Log in to share a solution</Link>
+      )}
+    </div>
+  );
+}

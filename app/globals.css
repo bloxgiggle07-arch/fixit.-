@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0b12;
+  --color-panel: #13131d;
+  --color-line: #262636;
+  --color-brand: #8b5cf6;
+  --color-muted: #a1a1b5;
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-drift: drift 9s ease-in-out infinite alternate;
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes drift { from { transform: translate(-6%, 0) scale(1); } to { transform: translate(6%, 8%) scale(1.12); } }
+}
+
+html { scroll-behavior: smooth; color-scheme: dark; }
+body { background: var(--color-ink); color: #f4f4f8; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 cursor-pointer;
+}
+@utility btn-primary { @apply btn bg-brand text-white shadow-lg shadow-brand/25 hover:bg-violet-500 hover:shadow-brand/40; }
+@utility btn-ghost { @apply btn border border-line bg-white/5 hover:border-brand/60; }
+@utility card { @apply rounded-2xl border border-line bg-panel/80 p-6; }
+@utility field { @apply w-full rounded-xl border border-line bg-ink px-4 py-3 text-base outline-none transition focus:border-brand; }
+@utility wrap { @apply mx-auto w-full max-w-6xl px-5; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
