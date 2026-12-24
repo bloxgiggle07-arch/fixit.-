@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActionButton from "@/components/ActionButton";
+import ShareButton from "@/components/ShareButton";
 import EditSolution from "@/components/EditSolution";
 import SolutionForm from "@/components/SolutionForm";
-import { acceptSolution, deleteProblem, deleteSolution, setVote } from "@/app/actions/content";
+import { acceptSolution, deleteProblem, deleteSolution, reportProblem, setVote } from "@/app/actions/content";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { CATEGORY_ICONS, formatDate } from "@/lib/constants";
 import { photoUrl } from "@/lib/photos";
@@ -26,7 +27,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   const [userId, found, replies] = await Promise.all([
     getUserId(),
     supabase.from("problems")
-      .select("id, author_id, title, description, category, image_path, created_at, profiles(username)")
+      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username)")
       .eq("id", id).maybeSingle(),
     supabase.from("solutions")
       .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username)")
@@ -66,8 +67,17 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
         )}
       </article>
 
+      <div className="mt-5 flex flex-wrap items-start gap-3">
+        <ShareButton title={problem.title} />
+        {userId && !isOwner && (
+          <ActionButton action={reportProblem.bind(null, problem.id)} confirmText="Report this problem as harmful or spam?">
+            ⚑ Report
+          </ActionButton>
+        )}
+      </div>
+
       {isOwner && (
-        <div className="mt-5 flex flex-wrap items-start gap-3">
+        <div className="mt-3 flex flex-wrap items-start gap-3">
           <Link href={`/problems/${problem.id}/edit`} className="btn-ghost !px-3 !py-2">Edit</Link>
           {!answeredByOthers && (
             <ActionButton action={deleteProblem.bind(null, problem.id)} confirmText="Delete this problem?">

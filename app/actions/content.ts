@@ -150,3 +150,12 @@ export async function acceptSolution(solutionId: string): Promise<FormState> {
   revalidatePath("/", "layout");
   return {};
 }
+
+export async function reportProblem(problemId: string): Promise<FormState> {
+  if (!(await getUserId())) return { error: "Please log in first." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("reports").insert({ problem_id: problemId });
+  // 23505 = this member already reported it.
+  if (error && error.code !== "23505") return { error: "Could not send the report." };
+  return { message: "Reported. Thank you." };
+}
