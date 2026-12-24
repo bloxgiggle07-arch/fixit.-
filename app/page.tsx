@@ -87,9 +87,9 @@ export default async function HomePage() {
         <h2 className="text-2xl font-bold sm:text-3xl">How it works</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {[
-            ["1. Post", "Describe what's wrong and what you've tried. Earn 2 points."],
-            ["2. Solve", "Share what worked for you. Your first solution on someone else's problem earns 10 points."],
-            ["3. Climb", "Each upvote adds 2 points and an accepted answer adds 15. Climb the leaderboard."],
+            ["1. Post", "Describe what's wrong and what you've tried. Earn 1 point."],
+            ["2. Solve", "Share what worked for you. Earn 2 points when your answer is accepted as correct."],
+            ["3. Climb", "Your points place you on the leaderboard."],
           ].map(([title, text]) => (
             <div key={title} className="card">
               <h3 className="font-bold text-violet-300">{title}</h3>
