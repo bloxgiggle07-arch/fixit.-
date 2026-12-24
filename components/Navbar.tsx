@@ -6,10 +6,10 @@ import MobileMenu from "./MobileMenu";
 
 export default async function Navbar() {
   const userId = await getUserId();
-  let profile: { username: string; reputation: number } | null = null;
+  let profile: { username: string; reputation: number; is_owner: boolean } | null = null;
   if (userId) {
     const supabase = await createClient();
-    const { data } = await supabase.from("profiles").select("username, reputation").eq("id", userId).maybeSingle();
+    const { data } = await supabase.from("profiles").select("username, reputation, is_owner").eq("id", userId).maybeSingle();
     profile = data;
   }
 
@@ -27,6 +27,7 @@ export default async function Navbar() {
           @{profile.username} · <b className="text-brand">{profile.reputation} pts</b>
         </Link>
       )}
+      {profile?.is_owner && <Link href="/owner" className="btn-ghost !py-2">👑 Owner</Link>}
       <Link href="/problems/new" className="btn-primary !py-2">Post a problem</Link>
       <form action={signOut}>
         <button className="btn-ghost w-full !py-2">Log out</button>

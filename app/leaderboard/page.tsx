@@ -1,11 +1,12 @@
 import Link from "next/link";
+import OwnerBadge from "@/components/OwnerBadge";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Leaderboard" };
 
 export default async function LeaderboardPage() {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("profiles").select("id, username, reputation")
+  const { data, error } = await supabase.from("profiles").select("id, username, reputation, is_owner")
     .gt("reputation", 0).order("reputation", { ascending: false }).order("created_at").limit(50);
 
   return (
@@ -21,7 +22,7 @@ export default async function LeaderboardPage() {
           {data.map((u, i) => (
             <li key={u.id} className="flex items-center gap-4 py-4">
               <span className="w-8 text-center font-black text-muted">{["🥇", "🥈", "🥉"][i] ?? i + 1}</span>
-              <Link href={`/u/${u.username}`} className="min-w-0 flex-1 truncate hover:text-brand">@{u.username}</Link>
+              <Link href={`/u/${u.username}`} className="min-w-0 flex-1 truncate hover:text-brand">@{u.username}<OwnerBadge show={u.is_owner} /></Link>
               <b className="text-brand">{u.reputation} pts</b>
             </li>
           ))}

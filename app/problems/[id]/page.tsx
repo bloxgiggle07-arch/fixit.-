@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActionButton from "@/components/ActionButton";
 import ShareButton from "@/components/ShareButton";
+import OwnerBadge from "@/components/OwnerBadge";
 import EditSolution from "@/components/EditSolution";
 import SolutionForm from "@/components/SolutionForm";
 import { acceptSolution, deleteProblem, deleteSolution, reportProblem, setVote } from "@/app/actions/content";
@@ -9,7 +10,7 @@ import { createClient, getUserId } from "@/lib/supabase/server";
 import { CATEGORY_ICONS, formatDate } from "@/lib/constants";
 import { photoUrl } from "@/lib/photos";
 
-type Author = { username: string } | null;
+type Author = { username: string; is_owner: boolean } | null;
 type Detail = {
   id: string; author_id: string; title: string; description: string; category: string;
   image_path: string | null; created_at: string; profiles: Author;
@@ -27,10 +28,10 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   const [userId, found, replies] = await Promise.all([
     getUserId(),
     supabase.from("problems")
-      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username)")
+      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username, is_owner)")
       .eq("id", id).maybeSingle(),
     supabase.from("solutions")
-      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username)")
+      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username, is_owner)")
       .eq("problem_id", id)
       .order("accepted", { ascending: false }).order("votes", { ascending: false }).order("created_at"),
   ]);
@@ -41,6 +42,12 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   const solutions = (replies.data ?? []) as unknown as Solution[];
   const isOwner = userId === problem.author_id;
   const answeredByOthers = solutions.some((s) => s.author_id !== problem.author_id);
+
+  let siteOwner = false;
+  if (userId) {
+    const { data } = await supabase.from("profiles").select("is_owner").eq("id", userId).maybeSingle();
+    siteOwner = Boolean(data?.is_owner);
+  }
 
   let voted = new Set<string>();
   if (userId && solutions.length) {
@@ -56,6 +63,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
         <h1 className="mt-2 text-3xl font-black">{problem.title}</h1>
         <p className="mt-2 text-sm text-muted">
           <Link href={`/u/${problem.profiles?.username}`} className="hover:text-brand">@{problem.profiles?.username}</Link>
+          <OwnerBadge show={problem.profiles?.is_owner} />
           {" · "}{formatDate(problem.created_at)}
         </p>
         <p className="mt-6 whitespace-pre-wrap leading-relaxed">{problem.description}</p>
@@ -87,6 +95,14 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
         </div>
       )}
 
+      {siteOwner && (!isOwner || answeredByOthers) && (
+        <div className="mt-3">
+          <ActionButton action={deleteProblem.bind(null, problem.id)} confirmText="Owner: delete this problem and all its solutions?">
+            👑 Delete problem
+          </ActionButton>
+        </div>
+      )}
+
       <h2 className="mt-12 text-xl font-bold">Solutions ({solutions.length})</h2>
       {solutions.length === 0 && <p className="mt-3 text-muted">No solutions yet. Can you help?</p>}
       {solutions.map((s) => {
@@ -97,6 +113,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
             {s.accepted && <p className="mb-2 text-sm font-semibold text-emerald-400">✓ Accepted solution</p>}
             <p className="text-sm text-muted">
               <Link href={`/u/${s.profiles?.username}`} className="hover:text-brand">@{s.profiles?.username}</Link>
+              <OwnerBadge show={s.profiles?.is_owner} />
               {" · "}{formatDate(s.created_at)}
             </p>
             <p className="mt-3 whitespace-pre-wrap">{s.body}</p>
@@ -114,6 +131,11 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
               {isOwner && !mine && (
                 <ActionButton action={acceptSolution.bind(null, s.id)}>
                   {s.accepted ? "Undo accept" : "Accept"}
+                </ActionButton>
+              )}
+              {siteOwner && !mine && (
+                <ActionButton action={deleteSolution.bind(null, s.id)} confirmText="Owner: delete this solution?">
+                  👑 Delete
                 </ActionButton>
               )}
               {mine && (

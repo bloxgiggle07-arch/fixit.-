@@ -159,3 +159,12 @@ export async function reportProblem(problemId: string): Promise<FormState> {
   if (error && error.code !== "23505") return { error: "Could not send the report." };
   return { message: "Reported. Thank you." };
 }
+
+/** Only the owner's database policy allows this to remove anything. */
+export async function dismissReports(problemId: string): Promise<FormState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("reports").delete().eq("problem_id", problemId).select("problem_id");
+  if (error || !data.length) return { error: "Could not dismiss the report." };
+  revalidatePath("/owner");
+  return {};
+}

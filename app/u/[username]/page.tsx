@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import OwnerBadge from "@/components/OwnerBadge";
 import ProblemCard from "@/components/ProblemCard";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { formatDate, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
@@ -15,7 +16,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
 
   const supabase = await createClient();
   const { data: user, error } = await supabase.from("profiles")
-    .select("id, username, reputation, created_at").eq("username", username).maybeSingle();
+    .select("id, username, reputation, created_at, is_owner").eq("username", username).maybeSingle();
   if (error) throw new Error("Could not load this profile.");
   if (!user) notFound();
 
@@ -33,7 +34,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   return (
     <div className="wrap py-12">
       <div className="card animate-rise">
-        <h1 className="break-words text-3xl font-black">@{user.username}</h1>
+        <h1 className="break-words text-3xl font-black">@{user.username}<OwnerBadge show={user.is_owner} /></h1>
         <p className="mt-2 text-muted">
           <b className="text-brand">{user.reputation} points</b>
           {user.reputation > 0 && ahead.count !== null && ` · Rank #${ahead.count + 1}`}
