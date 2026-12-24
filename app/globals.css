@@ -25,6 +25,13 @@ body { background: var(--color-ink); color: #f4f4f8; -webkit-font-smoothing: ant
 @utility field { @apply w-full rounded-xl border border-line bg-ink px-4 py-3 text-base outline-none transition focus:border-brand; }
 @utility wrap { @apply mx-auto w-full max-w-6xl px-5; }
 
+.hero-grid {
+  background-image: linear-gradient(rgb(139 92 246 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(139 92 246 / 0.09) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at top, #000 20%, transparent 70%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

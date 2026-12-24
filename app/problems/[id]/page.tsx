@@ -5,12 +5,13 @@ import EditSolution from "@/components/EditSolution";
 import SolutionForm from "@/components/SolutionForm";
 import { acceptSolution, deleteProblem, deleteSolution, setVote } from "@/app/actions/content";
 import { createClient, getUserId } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/constants";
+import { CATEGORY_ICONS, formatDate } from "@/lib/constants";
+import { photoUrl } from "@/lib/photos";
 
 type Author = { username: string } | null;
 type Detail = {
   id: string; author_id: string; title: string; description: string; category: string;
-  created_at: string; profiles: Author;
+  image_path: string | null; created_at: string; profiles: Author;
 };
 type Solution = {
   id: string; author_id: string; body: string; votes: number; accepted: boolean;
@@ -25,7 +26,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   const [userId, found, replies] = await Promise.all([
     getUserId(),
     supabase.from("problems")
-      .select("id, author_id, title, description, category, created_at, profiles(username)")
+      .select("id, author_id, title, description, category, image_path, created_at, profiles(username)")
       .eq("id", id).maybeSingle(),
     supabase.from("solutions")
       .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username)")
@@ -50,13 +51,19 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
     <div className="wrap !max-w-3xl py-12">
       <Link href="/problems" className="text-sm text-brand hover:underline">← All problems</Link>
       <article className="animate-rise mt-4 break-words">
-        <p className="text-sm text-violet-300">{problem.category}</p>
+        <p className="text-sm text-violet-300">{CATEGORY_ICONS[problem.category]} {problem.category}</p>
         <h1 className="mt-2 text-3xl font-black">{problem.title}</h1>
         <p className="mt-2 text-sm text-muted">
           <Link href={`/u/${problem.profiles?.username}`} className="hover:text-brand">@{problem.profiles?.username}</Link>
           {" · "}{formatDate(problem.created_at)}
         </p>
         <p className="mt-6 whitespace-pre-wrap leading-relaxed">{problem.description}</p>
+        {problem.image_path && (
+          <a href={photoUrl(problem.image_path)} target="_blank" rel="noreferrer" className="mt-6 block">
+            <img src={photoUrl(problem.image_path)} alt={`Photo for: ${problem.title}`}
+              className="max-h-[32rem] w-full rounded-2xl border border-line bg-panel object-contain" />
+          </a>
+        )}
       </article>
 
       {isOwner && (

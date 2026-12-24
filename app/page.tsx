@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ProblemCard from "@/components/ProblemCard";
 import { createClient, getUserId } from "@/lib/supabase/server";
-import { CATEGORIES, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_ICONS, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -27,6 +27,7 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden">
+        <div aria-hidden className="hero-grid absolute inset-0" />
         <div aria-hidden className="animate-drift absolute left-1/2 top-0 -ml-[300px] h-[420px] w-[600px] rounded-full bg-brand/20 blur-[110px]" />
         <div className="wrap animate-rise relative py-24 text-center sm:py-32">
           <p className="mx-auto inline-block rounded-full border border-brand/40 bg-brand/10 px-4 py-1.5 text-xs font-semibold text-violet-300">
@@ -78,7 +79,9 @@ export default async function HomePage() {
         <h2 className="text-2xl font-bold sm:text-3xl">Browse by category</h2>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CATEGORIES.map((c) => (
-            <Link key={c} href={`/problems?category=${c}`} className="btn-ghost !py-5">{c}</Link>
+            <Link key={c} href={`/problems?category=${c}`} className="btn-ghost !flex-col !gap-1 !py-5">
+              <span aria-hidden className="text-2xl">{CATEGORY_ICONS[c]}</span>{c}
+            </Link>
           ))}
         </div>
       </section>

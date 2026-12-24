@@ -4,7 +4,27 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { CATEGORIES } from "@/lib/constants";
+import { MAX_PHOTO_BYTES, PHOTO_BUCKET } from "@/lib/photos";
 import type { FormState } from "./auth";
+
+type Client = Awaited<ReturnType<typeof createClient>>;
+
+/** Uploads the chosen photo, if any, into the member's own folder. */
+async function savePhoto(supabase: Client, userId: string, form: FormData) {
+  const file = form.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { path: null, error: "" };
+  const head = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+  const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+  if (!isJpeg || file.size > MAX_PHOTO_BYTES) return { path: null, error: "Please choose a different photo." };
+  const path = `${userId}/${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from(PHOTO_BUCKET)
+    .upload(path, file, { contentType: "image/jpeg", cacheControl: "31536000" });
+  return error ? { path: null, error: "Could not upload the photo. Please try again." } : { path, error: "" };
+}
+
+async function removePhoto(supabase: Client, path: string | null | undefined) {
+  if (path) await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+}
 
 function readProblem(form: FormData) {
   const title = String(form.get("title") ?? "").trim();
@@ -23,16 +43,22 @@ const failure = (message: string, fallback: string) =>
 
 export async function createProblem(_: FormState, form: FormData): Promise<FormState> {
   const { values, error: invalid } = readProblem(form);
-  if (!(await getUserId())) return { error: "Please log in first.", values };
+  const userId = await getUserId();
+  if (!userId) return { error: "Please log in first.", values };
   if (invalid) return { error: invalid, values };
 
   const supabase = await createClient();
+  const photo = await savePhoto(supabase, userId, form);
+  if (photo.error) return { error: photo.error, values };
   const { data, error } = await supabase
     .from("problems")
-    .insert(values)
+    .insert({ ...values, image_path: photo.path })
     .select("id")
     .single();
-  if (error) return { error: failure(error.message, "Could not post your problem. Please try again."), values };
+  if (error) {
+    await removePhoto(supabase, photo.path);
+    return { error: failure(error.message, "Could not post your problem. Please try again."), values };
+  }
 
   revalidatePath("/", "layout");
   redirect(`/problems/${data.id}`);
@@ -56,17 +82,32 @@ export async function addSolution(problemId: string, _: FormState, form: FormDat
 export async function updateProblem(id: string, _: FormState, form: FormData): Promise<FormState> {
   const { values, error: invalid } = readProblem(form);
   if (invalid) return { error: invalid, values };
+  const userId = await getUserId();
+  if (!userId) return { error: "Please log in first.", values };
   const supabase = await createClient();
-  const { data, error } = await supabase.from("problems").update(values).eq("id", id).select("id");
-  if (error || !data.length) return { error: "Could not save your changes.", values };
+  const { data: before } = await supabase.from("problems").select("image_path")
+    .eq("id", id).eq("author_id", userId).maybeSingle();
+  if (!before) return { error: "Could not save your changes.", values };
+
+  const photo = await savePhoto(supabase, userId, form);
+  if (photo.error) return { error: photo.error, values };
+  const replace = photo.path !== null || form.get("remove_photo") === "on";
+  const { data, error } = await supabase.from("problems")
+    .update(replace ? { ...values, image_path: photo.path } : values).eq("id", id).select("id");
+  if (error || !data.length) {
+    await removePhoto(supabase, photo.path);
+    return { error: "Could not save your changes.", values };
+  }
+  if (replace) await removePhoto(supabase, before.image_path);
   revalidatePath("/", "layout");
   redirect(`/problems/${id}`);
 }
 
 export async function deleteProblem(id: string): Promise<FormState> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("problems").delete().eq("id", id).select("id");
+  const { data, error } = await supabase.from("problems").delete().eq("id", id).select("image_path");
   if (error || !data.length) return { error: "Could not delete. Problems answered by others are kept." };
+  await removePhoto(supabase, data[0].image_path);
   revalidatePath("/", "layout");
   redirect("/problems");
 }

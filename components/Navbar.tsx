@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
+import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 
 export default async function Navbar() {
@@ -41,9 +42,7 @@ export default async function Navbar() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-ink/80 backdrop-blur-xl">
       <nav className="wrap flex h-16 items-center justify-between">
-        <Link href="/" className="text-xl font-black tracking-tight">
-          FIX<span className="text-brand">IT</span>
-        </Link>
+        <Link href="/" aria-label="FIXIT home"><Logo /></Link>
         <div className="hidden items-center gap-6 text-sm md:flex">{links}</div>
         <div className="hidden items-center gap-3 md:flex">{account}</div>
         <MobileMenu>

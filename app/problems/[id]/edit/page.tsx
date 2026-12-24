@@ -11,7 +11,7 @@ export default async function EditProblemPage({ params }: { params: Promise<{ id
   if (!userId) redirect(`/login?next=/problems/${id}/edit`);
 
   const supabase = await createClient();
-  const { data } = await supabase.from("problems").select("title, description, category")
+  const { data } = await supabase.from("problems").select("title, description, category, image_path")
     .eq("id", id).eq("author_id", userId).maybeSingle();
   if (!data) notFound();
 
