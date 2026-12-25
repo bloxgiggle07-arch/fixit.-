@@ -64,3 +64,9 @@ Limits: 10 problems and 30 solutions per day.
 ## Profiles and notifications
 
 Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying this version.
+
+## Messages, weekly competitions, Trusted Helpers and the owner dashboard
+
+1. Run `supabase/community.sql` once in the Supabase SQL editor (after `premium.sql`) **before** deploying this version.
+2. No new environment variables. Weekly results close automatically on Monday 00:05 India time.
+3. The owner is the profile with `is_owner = true`; it can only be set from the Supabase dashboard.

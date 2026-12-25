@@ -62,7 +62,8 @@ export default function Chat({ me, other, initial, canSend }: { me: string; othe
 
   return (
     <div className="card mt-3 !p-3">
-      <div ref={box} aria-live="polite" className="h-[52dvh] space-y-2 overflow-y-auto overscroll-contain pr-1">
+      <div ref={box} aria-live="polite" className="flex h-[52dvh] flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
+        <div className="mt-auto" />
         {messages.length === 0 && <p className="py-10 text-center text-sm text-muted">Say hello. Only the two of you can read this chat.</p>}
         {messages.map((m) => {
           const mine = m.sender_id === me;

@@ -455,12 +455,14 @@ create function public.log_moderation() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if pg_trigger_depth() = 1 and public.is_owner() then
-    if tg_table_name = 'problems' and old.author_id <> auth.uid() then
-      perform public.log_admin('Deleted a problem', old.author_id, old.title);
-    elsif tg_table_name = 'solutions' and old.author_id <> auth.uid() then
-      perform public.log_admin('Deleted a solution', old.author_id, old.body);
-    elsif tg_table_name = 'reports' then
+    if tg_table_name = 'reports' then
       perform public.log_admin('Dismissed a problem report', null, old.problem_id::text);
+    elsif old.author_id <> auth.uid() then
+      if tg_table_name = 'problems' then
+        perform public.log_admin('Deleted a problem', old.author_id, old.title);
+      else
+        perform public.log_admin('Deleted a solution', old.author_id, old.body);
+      end if;
     end if;
   end if;
   return old;
