@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActionButton from "@/components/ActionButton";
 import ShareButton from "@/components/ShareButton";
+import Crown from "@/components/Crown";
 import OwnerBadge from "@/components/OwnerBadge";
 import EditSolution from "@/components/EditSolution";
 import SolutionForm from "@/components/SolutionForm";
@@ -98,7 +99,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
       {siteOwner && (!isOwner || answeredByOthers) && (
         <div className="mt-3">
           <ActionButton action={deleteProblem.bind(null, problem.id)} confirmText="Owner: delete this problem and all its solutions?">
-            👑 Delete problem
+            <Crown /> Delete problem
           </ActionButton>
         </div>
       )}
@@ -135,7 +136,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
               )}
               {siteOwner && !mine && (
                 <ActionButton action={deleteSolution.bind(null, s.id)} confirmText="Owner: delete this solution?">
-                  👑 Delete
+                  <Crown /> Delete
                 </ActionButton>
               )}
               {mine && (

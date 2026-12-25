@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
+import Crown from "./Crown";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 
@@ -27,7 +28,7 @@ export default async function Navbar() {
           @{profile.username} · <b className="text-brand">{profile.reputation} pts</b>
         </Link>
       )}
-      {profile?.is_owner && <Link href="/owner" className="btn-ghost !py-2">👑 Owner</Link>}
+      {profile?.is_owner && <Link href="/owner" className="btn-ghost !py-2"><Crown /> Owner</Link>}
       <Link href="/problems/new" className="btn-primary !py-2">Post a problem</Link>
       <form action={signOut}>
         <button className="btn-ghost w-full !py-2">Log out</button>
