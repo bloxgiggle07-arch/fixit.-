@@ -1,5 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import { aiEnabled } from "@/lib/ai";
 import ProblemForm from "@/components/ProblemForm";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
@@ -19,7 +18,7 @@ export default async function EditProblemPage({ params }: { params: Promise<{ id
   return (
     <div className="wrap !max-w-2xl py-12">
       <h1 className="text-3xl font-black">Edit problem</h1>
-      <ProblemForm id={id} initial={data} ai={aiEnabled()} />
+      <ProblemForm id={id} initial={data} />
     </div>
   );
 }

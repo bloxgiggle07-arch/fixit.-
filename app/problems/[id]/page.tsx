@@ -5,7 +5,6 @@ import ShareButton from "@/components/ShareButton";
 import Avatar from "@/components/Avatar";
 import Icon from "@/components/Icon";
 import RichText from "@/components/RichText";
-import { aiEnabled } from "@/lib/ai";
 import Crown from "@/components/Crown";
 import OwnerBadge from "@/components/OwnerBadge";
 import EditSolution from "@/components/EditSolution";
@@ -83,9 +82,6 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
 
       <div className="mt-5 flex flex-wrap items-start gap-3">
         <ShareButton title={problem.title} />
-        {aiEnabled() && (
-          <Link href={`/ai?problem=${problem.id}`} className="btn-ghost !px-3 !py-2"><Icon name="spark" className="size-4 text-gold" />Ask AI</Link>
-        )}
         {userId && !isOwner && (
           <ActionButton action={reportProblem.bind(null, problem.id)} confirmText="Report this problem as harmful or spam?">
             ⚑ Report

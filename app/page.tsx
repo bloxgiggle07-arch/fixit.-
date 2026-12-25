@@ -44,7 +44,6 @@ export default async function HomePage() {
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/problems/new" className="btn-primary">Post a problem</Link>
             <Link href="/problems" className="btn-ghost">Help someone out</Link>
-            <Link href="/ai" className="btn-ghost"><Icon name="spark" className="size-4 text-gold" />Ask FIXIT AI</Link>
           </div>
         </div>
       </section>

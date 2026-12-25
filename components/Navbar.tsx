@@ -26,7 +26,6 @@ export default async function Navbar() {
     <>
       <Link href="/problems" className="nav-link">Problems</Link>
       <Link href="/leaderboard" className="nav-link">Leaderboard</Link>
-      <Link href="/ai" className="nav-link">FIXIT AI</Link>
     </>
   );
 

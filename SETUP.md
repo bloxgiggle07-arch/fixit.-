@@ -61,8 +61,6 @@ Password reset emails need this too.
 Post a problem +2. First solution on someone else's problem +10. Each upvote +2. Accepted solution +15.
 Limits: 10 problems and 30 solutions per day.
 
-## Profiles, notifications and FIXIT AI
+## Profiles and notifications
 
-1. Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying this version.
-2. Optional: to switch on FIXIT AI, add `GEMINI_API_KEY` in Vercel → Settings → Environment Variables, then redeploy.
-   Without it, the AI page says "coming soon" and the AI buttons are hidden.
+Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying this version.

@@ -1,4 +1,4 @@
--- Custom profiles, notifications and AI limits. Only adds things; no existing data is changed.
+-- Custom profiles, and notifications. Only adds things; no existing data is changed.
 
 -- 1. Custom profiles --------------------------------------------------------
 alter table public.profiles
@@ -138,30 +138,3 @@ revoke execute on function public.notify(uuid, uuid, text, uuid, uuid) from publ
 revoke execute on function public.notify_mentions(text, uuid, uuid, uuid, uuid) from public, anon, authenticated;
 
 alter publication supabase_realtime add table public.notifications;
-
--- 3. FIXIT AI daily limits (30 per member, 500 for the whole site) ----------
-create table public.ai_usage (
-  user_id uuid not null references public.profiles (id) on delete cascade,
-  day date not null default current_date,
-  used integer not null default 0,
-  primary key (user_id, day)
-);
-alter table public.ai_usage enable row level security;
-revoke all on public.ai_usage from anon, authenticated;
-
-create function public.use_ai() returns boolean
-language plpgsql security definer set search_path = '' as $$
-declare
-  mine integer;
-  total bigint;
-begin
-  if auth.uid() is null then return false; end if;
-  select coalesce(sum(used), 0) into total from public.ai_usage where day = current_date;
-  if total >= 500 then return false; end if;
-  insert into public.ai_usage as u (user_id, used) values (auth.uid(), 1)
-    on conflict (user_id, day) do update set used = u.used + 1
-    returning used into mine;
-  return mine <= 30;
-end $$;
-revoke execute on function public.use_ai() from public, anon;
-grant execute on function public.use_ai() to authenticated;
