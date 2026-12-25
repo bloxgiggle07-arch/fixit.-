@@ -1,47 +1,46 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import ActionButton from "@/components/ActionButton";
-import { deleteProblem, dismissReports } from "@/app/actions/content";
-import { createClient, getUserId } from "@/lib/supabase/server";
+import ActivityList, { ACTIVITY_FIELDS, type Activity } from "@/components/ActivityList";
+import OwnerShell from "@/components/OwnerShell";
+import { requireOwner } from "@/lib/owner";
 
-export const metadata = { title: "Owner" };
-
-type Report = { problem_id: string; problems: { title: string } | null };
+export const metadata = { title: "Owner dashboard" };
 
 export default async function OwnerPage() {
-  const userId = await getUserId();
-  if (!userId) notFound();
-  const supabase = await createClient();
-  const { data: me } = await supabase.from("profiles").select("is_owner").eq("id", userId).maybeSingle();
-  if (!me?.is_owner) notFound();
-
-  const { data, error } = await supabase.from("reports")
-    .select("problem_id, problems(title)").order("created_at", { ascending: false }).limit(500);
-  if (error) throw new Error("Could not load reports.");
-
-  const grouped = new Map<string, { title: string; count: number }>();
-  for (const report of data as unknown as Report[]) {
-    const entry = grouped.get(report.problem_id) ?? { title: report.problems?.title ?? "Untitled", count: 0 };
-    entry.count += 1;
-    grouped.set(report.problem_id, entry);
-  }
+  const supabase = await requireOwner();
+  const head = { count: "exact" as const, head: true };
+  const [users, problems, solutions, trusted, suspended, problemReports, memberReports, activity] = await Promise.all([
+    supabase.from("profiles").select("*", head),
+    supabase.from("problems").select("*", head),
+    supabase.from("solutions").select("*", head),
+    supabase.from("profiles").select("*", head).eq("is_trusted", true),
+    supabase.from("suspensions").select("*", head),
+    supabase.from("reports").select("*", head),
+    supabase.from("user_reports").select("*", head).is("resolved_at", null),
+    supabase.from("activity").select(ACTIVITY_FIELDS).order("id", { ascending: false }).limit(5),
+  ]);
+  const stats = [
+    ["Members", users.count, "/owner/users"], ["Problems", problems.count, "/problems"], ["Solutions", solutions.count, "/problems"],
+    ["Trusted Helpers", trusted.count, "/helpers"], ["Suspended", suspended.count, "/owner/users?show=suspended"],
+    ["Open reports", (problemReports.count ?? 0) + (memberReports.count ?? 0), "/owner/reports"],
+  ] as const;
 
   return (
-    <div className="wrap !max-w-3xl py-12">
-      <h1 className="text-3xl font-black">Reported problems</h1>
-      {grouped.size === 0 && <p className="card mt-8 text-muted">Nothing has been reported.</p>}
-      {[...grouped].map(([id, report]) => (
-        <div key={id} className="card mt-4 break-words">
-          <Link href={`/problems/${id}`} className="font-bold hover:text-brand">{report.title}</Link>
-          <p className="mt-1 text-sm text-muted">{report.count} {report.count === 1 ? "report" : "reports"}</p>
-          <div className="mt-4 flex flex-wrap items-start gap-3">
-            <ActionButton action={deleteProblem.bind(null, id)} confirmText="Delete this problem and its solutions?">
-              Delete problem
-            </ActionButton>
-            <ActionButton action={dismissReports.bind(null, id)}>Keep it</ActionButton>
-          </div>
-        </div>
-      ))}
-    </div>
+    <OwnerShell title="Overview">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {stats.map(([label, value, href]) => (
+          <Link key={label} href={href} className="card card-hover !p-4 text-center">
+            <b className="font-display block text-3xl text-gold">{value ?? "–"}</b>
+            <span className="text-xs text-muted">{label}</span>
+          </Link>
+        ))}
+      </div>
+      <div className="mt-10 flex items-center justify-between">
+        <h2 className="text-xl font-bold">Recent activity</h2>
+        <Link href="/activity" className="text-sm text-brand">See all</Link>
+      </div>
+      <div className="mt-4">
+        {activity.data?.length ? <ActivityList items={activity.data as unknown as Activity[]} /> : <p className="card text-muted">Nothing yet.</p>}
+      </div>
+    </OwnerShell>
   );
 }

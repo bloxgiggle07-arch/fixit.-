@@ -10,7 +10,7 @@ export default function BottomNav({ username }: { username?: string }) {
     { href: "/", label: "Home", icon: "home" },
     { href: "/problems", label: "Explore", icon: "compass" },
     { href: "/problems/new", label: "Post", icon: "plus" },
-    { href: "/leaderboard", label: "Ranks", icon: "trophy" },
+    { href: username ? "/messages" : "/leaderboard", label: username ? "Chat" : "Ranks", icon: username ? "chat" : "trophy" },
     { href: username ? `/u/${username}` : "/login", label: username ? "Me" : "Log in", icon: "user" },
   ];
 

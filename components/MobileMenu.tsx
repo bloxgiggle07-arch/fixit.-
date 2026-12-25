@@ -9,7 +9,7 @@ export default function MobileMenu({ children }: { children: React.ReactNode }) 
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="md:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         onClick={() => setOpen(!open)}

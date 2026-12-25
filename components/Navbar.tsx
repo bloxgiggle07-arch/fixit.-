@@ -6,25 +6,34 @@ import BottomNav from "./BottomNav";
 import Crown from "./Crown";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
-import NotificationBell from "./NotificationBell";
+import LiveBadge from "./LiveBadge";
 
 export default async function Navbar() {
   const userId = await getUserId();
   let profile: { username: string; reputation: number; is_owner: boolean; avatar_path: string | null } | null = null;
   let unread = 0;
+  let unreadMessages = 0;
+  let suspended = false;
   if (userId) {
     const supabase = await createClient();
-    const [me, notes] = await Promise.all([
+    const [me, notes, mail, ban] = await Promise.all([
       supabase.from("profiles").select("username, reputation, is_owner, avatar_path").eq("id", userId).maybeSingle(),
       supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+      supabase.from("messages").select("id", { count: "exact", head: true }).eq("recipient_id", userId).is("read_at", null),
+      supabase.from("suspensions").select("user_id").eq("user_id", userId).maybeSingle(),
     ]);
     profile = me.data;
     unread = notes.count ?? 0;
+    unreadMessages = mail.count ?? 0;
+    suspended = Boolean(ban.data);
   }
 
   const links = (
     <>
       <Link href="/problems" className="nav-link">Problems</Link>
+      <Link href="/weekly" className="nav-link">Weekly</Link>
+      <Link href="/activity" className="nav-link">Activity</Link>
+      <Link href="/helpers" className="nav-link">Helpers</Link>
       <Link href="/leaderboard" className="nav-link">Leaderboard</Link>
     </>
   );
@@ -37,9 +46,9 @@ export default async function Navbar() {
           <span>@{profile.username} · <b className="text-gold">{profile.reputation} pts</b></span>
         </Link>
       )}
-      {profile?.is_owner && <Link href="/owner" className="btn-ghost !py-2"><Crown /> Owner</Link>}
-      <Link href="/settings" className="btn-ghost !py-2 md:hidden">Edit profile</Link>
-      <Link href="/problems/new" className="btn-primary !py-2 lg:!inline-flex md:!hidden">Post a problem</Link>
+      {profile?.is_owner && <Link href="/owner" className="btn-ghost !py-2"><Crown /> Dashboard</Link>}
+      <Link href="/settings" className="btn-ghost !py-2 xl:hidden">Edit profile</Link>
+      <Link href="/problems/new" className="btn-primary !py-2 xl:!hidden">Post a problem</Link>
       <form action={signOut}>
         <button className="btn-ghost w-full !py-2">Log out</button>
       </form>
@@ -56,10 +65,11 @@ export default async function Navbar() {
       <header className="sticky top-0 z-20 border-b border-gold/20 bg-ink/80 backdrop-blur-lg">
         <nav className="wrap flex h-16 items-center justify-between gap-3">
           <Link href="/" aria-label="FIXIT home"><Logo /></Link>
-          <div className="hidden items-center gap-6 text-sm md:flex">{links}</div>
-          <div className="ml-auto flex items-center gap-3 md:ml-0">
-            {userId && <NotificationBell userId={userId} initial={unread} />}
-            <div className="hidden items-center gap-3 md:flex">{account}</div>
+          <div className="hidden items-center gap-5 text-sm xl:flex">{links}</div>
+          <div className="ml-auto flex items-center gap-3 xl:ml-0">
+            {userId && <LiveBadge kind="messages" userId={userId} initial={unreadMessages} />}
+            {userId && <LiveBadge kind="notifications" userId={userId} initial={unread} />}
+            <div className="hidden items-center gap-3 xl:flex">{account}</div>
             <MobileMenu>
               {links}
               {account}
@@ -67,6 +77,11 @@ export default async function Navbar() {
           </div>
         </nav>
       </header>
+      {suspended && (
+        <p role="alert" className="wrap mt-3 rounded-xl border border-red-400/50 bg-red-950/60 py-3 text-center text-sm text-red-200">
+          Your account is suspended. You can read FIXIT, but you can&apos;t post, vote or send messages.
+        </p>
+      )}
       <BottomNav username={profile?.username} />
     </>
   );

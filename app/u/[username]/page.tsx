@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Avatar from "@/components/Avatar";
 import Icon from "@/components/Icon";
+import TrustedBadge from "@/components/TrustedBadge";
+import UserSafety from "@/components/UserSafety";
 import OwnerBadge from "@/components/OwnerBadge";
 import ProblemCard from "@/components/ProblemCard";
 import { createClient, getUserId } from "@/lib/supabase/server";
@@ -20,7 +22,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
 
   const supabase = await createClient();
   const { data: user, error } = await supabase.from("profiles")
-    .select("id, username, reputation, created_at, is_owner, bio, accent, avatar_path, banner_path")
+    .select("id, username, reputation, created_at, is_owner, is_trusted, bio, accent, avatar_path, banner_path")
     .eq("username", username).maybeSingle();
   if (error) throw new Error("Could not load this profile.");
   if (!user) notFound();
@@ -37,6 +39,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
     supabase.from("solutions").select("*", head).eq("author_id", user.id).eq("accepted", true),
     supabase.from("solutions").select("votes").eq("author_id", user.id).gt("votes", 0).limit(1000),
   ]);
+  const block = viewer && viewer !== user.id
+    ? await supabase.from("blocks").select("blocked_id").eq("blocked_id", user.id).maybeSingle() : null;
+  const { data: rewards } = await supabase.from("competition_winners").select("week_start, rank")
+    .eq("user_id", user.id).eq("voided", false).order("week_start", { ascending: false });
+  const champion = rewards?.filter((r) => r.rank === 1).length ?? 0;
+  const podium = rewards?.length ?? 0;
   const problems = (posted.data ?? []) as unknown as Problem[];
   const answers = (answered.data ?? []) as unknown as Answer[];
   const stats = {
@@ -60,13 +68,19 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           <div className="-mt-16 mb-3 w-fit rounded-full border-2 border-[var(--accent)] bg-ink p-1 shadow-[0_0_28px_var(--accent)] sm:-mt-24">
             <Avatar name={user.username} path={user.avatar_path} className="size-24 text-4xl sm:size-28" />
           </div>
-          <h1 className="break-words !font-sans text-2xl font-extrabold sm:text-4xl">@{user.username}<OwnerBadge show={user.is_owner} /></h1>
+          <h1 className="break-words !font-sans text-2xl font-extrabold sm:text-4xl">@{user.username}<OwnerBadge show={user.is_owner} /><TrustedBadge show={user.is_trusted} /></h1>
           {user.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap break-words">{user.bio}</p>}
           <p className="mt-3 text-sm text-muted">
             {user.reputation > 0 && ahead.count !== null && <b className="text-[var(--accent)]">Rank #{ahead.count + 1} · </b>}
             Joined {formatDate(user.created_at)}
           </p>
           {viewer === user.id && <Link href="/settings" className="btn-ghost mt-4 !py-2">Edit profile</Link>}
+          {viewer && viewer !== user.id && (
+            <div className="mt-4">
+              <Link href={`/messages/${user.username}`} className="btn-primary !py-2"><Icon name="chat" className="size-4" />Message</Link>
+              <UserSafety userId={user.id} username={user.username} blocked={Boolean(block?.data)} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -78,6 +92,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           </div>
         ))}
       </dl>
+
+      {podium > 0 && (
+        <div className="card mt-4 flex flex-wrap items-center gap-3 !border-gold/70 !p-4 shadow-[0_0_28px_rgba(232,195,106,0.3)]">
+          <Icon name="trophy" className="size-8 text-gold" />
+          {champion > 0 && <span className="chip !border-gold/60 !text-gold">Weekly Champion ×{champion}</span>}
+          <span className="chip">Top 3 finishes ×{podium}</span>
+        </div>
+      )}
 
       <h2 className="mt-10 text-xl font-bold">Achievements</h2>
       <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Avatar from "./Avatar";
+import TrustedBadge from "./TrustedBadge";
 import Icon from "./Icon";
 import { formatDate, type Problem } from "@/lib/constants";
 import { photoUrl } from "@/lib/photos";
@@ -16,6 +17,7 @@ export default function ProblemCard({ problem }: { problem: Problem }) {
       <div className="mt-auto flex items-center gap-2 pt-5 text-xs text-muted">
         <Avatar name={problem.profiles?.username} path={problem.profiles?.avatar_path} className="size-6 text-xs" />
         <span className="min-w-0 truncate">@{problem.profiles?.username} · {formatDate(problem.created_at)}</span>
+        <TrustedBadge show={problem.profiles?.is_trusted} compact />
         <span className="ml-auto shrink-0 font-bold text-brand">
           {problem.solution_count} {problem.solution_count === 1 ? "solution" : "solutions"}
         </span>

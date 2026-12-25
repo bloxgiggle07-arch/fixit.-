@@ -24,7 +24,8 @@ function readProblem(form: FormData) {
 }
 
 const failure = (message: string, fallback: string) =>
-  message.includes("daily limit") ? "You have reached today's posting limit. Try again tomorrow." : fallback;
+  message.includes("daily limit") ? "You have reached today's posting limit. Try again tomorrow."
+  : message.includes("suspended") ? "Your account is suspended." : fallback;
 
 export async function createProblem(_: FormState, form: FormData): Promise<FormState> {
   const { values, error: invalid } = readProblem(form);

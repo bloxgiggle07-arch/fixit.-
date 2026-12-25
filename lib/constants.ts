@@ -13,11 +13,11 @@ export type Problem = {
   image_path: string | null;
   solution_count: number;
   created_at: string;
-  profiles: { username: string; avatar_path: string | null } | null;
+  profiles: { username: string; avatar_path: string | null; is_trusted: boolean } | null;
 };
 
 export const PROBLEM_FIELDS =
-  "id, title, description, category, image_path, solution_count, created_at, profiles!problems_author_id_fkey(username, avatar_path)";
+  "id, title, description, category, image_path, solution_count, created_at, profiles!problems_author_id_fkey(username, avatar_path, is_trusted)";
 
 export function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(value));
