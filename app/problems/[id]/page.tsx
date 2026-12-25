@@ -2,16 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActionButton from "@/components/ActionButton";
 import ShareButton from "@/components/ShareButton";
+import Avatar from "@/components/Avatar";
+import Icon from "@/components/Icon";
+import RichText from "@/components/RichText";
+import { aiEnabled } from "@/lib/ai";
 import Crown from "@/components/Crown";
 import OwnerBadge from "@/components/OwnerBadge";
 import EditSolution from "@/components/EditSolution";
 import SolutionForm from "@/components/SolutionForm";
 import { acceptSolution, deleteProblem, deleteSolution, reportProblem, setVote } from "@/app/actions/content";
 import { createClient, getUserId } from "@/lib/supabase/server";
-import { CATEGORY_ICONS, formatDate } from "@/lib/constants";
+import { formatDate } from "@/lib/constants";
 import { photoUrl } from "@/lib/photos";
 
-type Author = { username: string; is_owner: boolean } | null;
+type Author = { username: string; is_owner: boolean; avatar_path: string | null } | null;
 type Detail = {
   id: string; author_id: string; title: string; description: string; category: string;
   image_path: string | null; created_at: string; profiles: Author;
@@ -29,10 +33,10 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   const [userId, found, replies] = await Promise.all([
     getUserId(),
     supabase.from("problems")
-      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username, is_owner)")
+      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username, is_owner, avatar_path)")
       .eq("id", id).maybeSingle(),
     supabase.from("solutions")
-      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username, is_owner)")
+      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username, is_owner, avatar_path)")
       .eq("problem_id", id)
       .order("accepted", { ascending: false }).order("votes", { ascending: false }).order("created_at"),
   ]);
@@ -60,14 +64,15 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
     <div className="wrap !max-w-3xl py-12">
       <Link href="/problems" className="text-sm text-brand hover:underline">← All problems</Link>
       <article className="animate-rise mt-4 break-words">
-        <p className="text-sm text-violet-300">{CATEGORY_ICONS[problem.category]} {problem.category}</p>
-        <h1 className="mt-2 text-3xl font-black">{problem.title}</h1>
-        <p className="mt-2 text-sm text-muted">
+        <p className="chip"><Icon name={problem.category} className="size-3.5" />{problem.category}</p>
+        <h1 className="mt-3 text-2xl font-black sm:text-4xl">{problem.title}</h1>
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+          <Avatar name={problem.profiles?.username} path={problem.profiles?.avatar_path} />
           <Link href={`/u/${problem.profiles?.username}`} className="hover:text-brand">@{problem.profiles?.username}</Link>
           <OwnerBadge show={problem.profiles?.is_owner} />
-          {" · "}{formatDate(problem.created_at)}
+          <span>· {formatDate(problem.created_at)}</span>
         </p>
-        <p className="mt-6 whitespace-pre-wrap leading-relaxed">{problem.description}</p>
+        <p className="mt-6 whitespace-pre-wrap leading-relaxed"><RichText text={problem.description} /></p>
         {problem.image_path && (
           <a href={photoUrl(problem.image_path)} target="_blank" rel="noreferrer" className="mt-6 block">
             <img src={photoUrl(problem.image_path)} alt={`Photo for: ${problem.title}`}
@@ -78,6 +83,9 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
 
       <div className="mt-5 flex flex-wrap items-start gap-3">
         <ShareButton title={problem.title} />
+        {aiEnabled() && (
+          <Link href={`/ai?problem=${problem.id}`} className="btn-ghost !px-3 !py-2"><Icon name="spark" className="size-4 text-gold" />Ask AI</Link>
+        )}
         {userId && !isOwner && (
           <ActionButton action={reportProblem.bind(null, problem.id)} confirmText="Report this problem as harmful or spam?">
             ⚑ Report
@@ -110,14 +118,15 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
         const mine = userId === s.author_id;
         const hasVoted = voted.has(s.id);
         return (
-          <div key={s.id} className={`card mt-4 break-words ${s.accepted ? "!border-emerald-500/70" : ""}`}>
+          <div key={s.id} className={`card mt-4 break-words ${s.accepted ? "!border-brand/80 shadow-[0_0_28px_rgba(52,211,153,0.25)]" : ""}`}>
             {s.accepted && <p className="mb-2 text-sm font-semibold text-emerald-400">✓ Accepted solution</p>}
-            <p className="text-sm text-muted">
+            <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+              <Avatar name={s.profiles?.username} path={s.profiles?.avatar_path} />
               <Link href={`/u/${s.profiles?.username}`} className="hover:text-brand">@{s.profiles?.username}</Link>
               <OwnerBadge show={s.profiles?.is_owner} />
-              {" · "}{formatDate(s.created_at)}
+              <span>· {formatDate(s.created_at)}</span>
             </p>
-            <p className="mt-3 whitespace-pre-wrap">{s.body}</p>
+            <p className="mt-3 whitespace-pre-wrap"><RichText text={s.body} /></p>
             <div className="mt-4 flex flex-wrap items-start gap-3">
               {userId && !mine ? (
                 <ActionButton action={setVote.bind(null, s.id, !hasVoted)} pressed={hasVoted}

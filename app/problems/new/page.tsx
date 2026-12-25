@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { aiEnabled } from "@/lib/ai";
 import ProblemForm from "@/components/ProblemForm";
 import { getUserId } from "@/lib/supabase/server";
 
@@ -9,7 +10,7 @@ export default async function NewProblemPage() {
   return (
     <div className="wrap !max-w-2xl py-12">
       <h1 className="text-3xl font-black">Post a problem</h1>
-      <ProblemForm />
+      <ProblemForm ai={aiEnabled()} />
     </div>
   );
 }

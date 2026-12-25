@@ -1,8 +1,9 @@
 export const CATEGORIES = ["Home", "Tech", "Study", "Money", "Health", "Travel", "Work", "Other"] as const;
 
-export const CATEGORY_ICONS: Record<string, string> = {
-  Home: "🏠", Tech: "💻", Study: "📚", Money: "💰", Health: "🩺", Travel: "🧳", Work: "💼", Other: "✨",
-};
+
+export const ACCENTS = {
+  emerald: "#34d399", gold: "#e8c36a", sapphire: "#60a5fa", ruby: "#fb7185", amethyst: "#c084fc",
+} as const;
 
 export type Problem = {
   id: string;
@@ -12,11 +13,11 @@ export type Problem = {
   image_path: string | null;
   solution_count: number;
   created_at: string;
-  profiles: { username: string } | null;
+  profiles: { username: string; avatar_path: string | null } | null;
 };
 
 export const PROBLEM_FIELDS =
-  "id, title, description, category, image_path, solution_count, created_at, profiles!problems_author_id_fkey(username)";
+  "id, title, description, category, image_path, solution_count, created_at, profiles!problems_author_id_fkey(username, avatar_path)";
 
 export function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(value));

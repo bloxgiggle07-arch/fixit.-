@@ -15,14 +15,14 @@ export default function MobileMenu({ children }: { children: React.ReactNode }) 
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label="Menu"
-        className="rounded-lg border border-line px-3 py-2"
+        className="rounded-xl border border-line px-3 py-1.5 text-lg text-gold active:scale-90"
       >
         {open ? "✕" : "☰"}
       </button>
       {open && (
         <div
           onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}
-          className="animate-rise absolute inset-x-0 top-16 flex flex-col gap-3 border-b border-line bg-ink p-5"
+          className="animate-rise absolute inset-x-0 top-16 flex max-h-[calc(100dvh-8rem)] flex-col gap-3 overflow-y-auto border-b border-gold/30 bg-ink p-5 shadow-2xl"
         >
           {children}
         </div>

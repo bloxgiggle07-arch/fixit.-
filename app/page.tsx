@@ -1,7 +1,8 @@
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import ProblemCard from "@/components/ProblemCard";
 import { createClient, getUserId } from "@/lib/supabase/server";
-import { CATEGORIES, CATEGORY_ICONS, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
+import { CATEGORIES, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -28,14 +29,14 @@ export default async function HomePage() {
     <>
       <section className="relative overflow-hidden">
         <div aria-hidden className="hero-grid absolute inset-0" />
-        <div aria-hidden className="animate-drift absolute left-1/2 top-0 -ml-[300px] h-[420px] w-[600px] rounded-full bg-brand/20 blur-[110px]" />
-        <div className="wrap animate-rise relative py-24 text-center sm:py-32">
-          <p className="mx-auto inline-block rounded-full border border-brand/40 bg-brand/10 px-4 py-1.5 text-xs font-semibold text-violet-300">
+        <div className="wrap animate-rise relative py-20 text-center sm:py-28">
+          <img src="/logo.svg" alt="" className="mx-auto mb-6 size-20 drop-shadow-[0_0_28px_rgba(52,211,153,0.7)]" />
+          <p className="chip mx-auto !px-4 !py-1.5">
             Community-powered problem solving
           </p>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-black leading-tight tracking-tight sm:text-6xl">
+          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
             Stuck on something?{" "}
-            <span className="block bg-gradient-to-r from-violet-300 to-brand bg-clip-text text-transparent">Let&apos;s fix it.</span>
+            <span className="block bg-gradient-to-r from-emerald-200 via-brand to-emerald-500 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(52,211,153,0.45)]">Let&apos;s fix it.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-muted sm:text-lg">
             Post an everyday problem, get practical solutions from real people, and earn reputation by helping others.
@@ -43,6 +44,7 @@ export default async function HomePage() {
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/problems/new" className="btn-primary">Post a problem</Link>
             <Link href="/problems" className="btn-ghost">Help someone out</Link>
+            <Link href="/ai" className="btn-ghost"><Icon name="spark" className="size-4 text-gold" />Ask FIXIT AI</Link>
           </div>
         </div>
       </section>
@@ -50,7 +52,7 @@ export default async function HomePage() {
       <section className="wrap grid grid-cols-3 gap-3">
         {stats.map(([label, value]) => (
           <div key={label} className="card !p-4 text-center sm:!p-6">
-            <p className="text-2xl font-black text-brand sm:text-4xl">{value ?? "—"}</p>
+            <p className="gold-text font-display text-3xl font-black sm:text-5xl">{value ?? "—"}</p>
             <p className="mt-1 text-xs text-muted sm:text-sm">{label}</p>
           </div>
         ))}
@@ -79,8 +81,8 @@ export default async function HomePage() {
         <h2 className="text-2xl font-bold sm:text-3xl">Browse by category</h2>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CATEGORIES.map((c) => (
-            <Link key={c} href={`/problems?category=${c}`} className="btn-ghost !flex-col !gap-1 !py-5">
-              <span aria-hidden className="text-2xl">{CATEGORY_ICONS[c]}</span>{c}
+            <Link key={c} href={`/problems?category=${c}`} className="card card-hover flex flex-col items-center gap-2 !p-5 text-sm font-bold">
+              <Icon name={c} className="size-8 text-gold drop-shadow-[0_0_8px_rgba(232,195,106,0.6)]" />{c}
             </Link>
           ))}
         </div>
@@ -95,7 +97,7 @@ export default async function HomePage() {
             ["3. Climb", "Your points place you on the leaderboard."],
           ].map(([title, text]) => (
             <div key={title} className="card">
-              <h3 className="font-bold text-violet-300">{title}</h3>
+              <h3 className="font-bold text-gold">{title}</h3>
               <p className="mt-2 text-sm text-muted">{text}</p>
             </div>
           ))}
