@@ -13,6 +13,7 @@ export default function GrantFrame({ userId }: { userId: string }) {
         <select name="item" aria-label="Special frame" className="field !w-auto !py-2">
           <option value="guardian">Guardian</option>
           <option value="founder">Founder&apos;s Seal</option>
+          <option value="dragon">Jade Dragon (profile card)</option>
         </select>
         <label className="flex items-center gap-1"><input type="checkbox" name="remove" className="size-4 accent-emerald-500" /> Remove</label>
         <button disabled={pending} className="btn-ghost !py-2">Apply</button>

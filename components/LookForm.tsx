@@ -8,7 +8,7 @@ import { saveLook } from "@/app/actions/appearance";
 import type { FormState } from "@/app/actions/auth";
 import { RARITY, THEMES, themeStyle, type Collectible, type ThemeId } from "@/lib/cosmetics";
 
-export type Look = { theme: string; custom_accent: string | null; frame: string | null; decoration: string | null; favourites: string[] };
+export type Look = { theme: string; custom_accent: string | null; frame: string | null; card_frame: string | null; decoration: string | null; favourites: string[] };
 
 export default function LookForm({ initial, items, owned, badges, user }: {
   initial: Look; items: Collectible[]; owned: string[]; badges: string[];
@@ -59,17 +59,18 @@ export default function LookForm({ initial, items, owned, badges, user }: {
         <input type="color" name="accent" aria-label="Accent colour" value={accent} onChange={(e) => { setAccent(e.target.value); setCustom(true); }} className="mt-2 h-11 w-24 cursor-pointer rounded-lg bg-transparent" />
       </fieldset>
 
-      {(["frame", "decoration"] as const).map((kind) => (
+      {(["card_frame", "frame", "decoration"] as const).map((kind) => (
         <fieldset key={kind} className="card">
-          <legend className="font-display px-2 font-bold text-gold">{kind === "frame" ? "Avatar frame" : "Name decoration"}</legend>
+          <legend className="font-display px-2 font-bold text-gold">{kind === "card_frame" ? "Profile card frame" : kind === "frame" ? "Avatar frame" : "Name decoration"}</legend>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {[null, ...items.filter((i) => i.kind === kind)].map((i) => {
+            {[null, ...items.filter((i) => i.kind === (kind === "card_frame" ? "card" : kind))].map((i) => {
               const locked = i !== null && !has.has(i.id);
               const on = look[kind] === (i?.id ?? null);
               return (
                 <label key={i?.id ?? "none"} data-choice={i?.id ?? `no-${kind}`} title={i?.description}
                   className={`flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 p-2 text-center text-xs ${on ? "border-white bg-white/5" : "border-transparent"} ${locked ? "cursor-not-allowed opacity-45" : ""}`}>
                   <input type="radio" name={kind} value={i?.id ?? ""} checked={on} disabled={locked} onChange={() => set({ [kind]: i?.id ?? null })} className="sr-only" />
+                  {kind === "card_frame" && i && <img src={`/card-frames/${i.id}.webp`} alt="" className="h-24 w-auto" />}
                   {kind === "frame" && <span className="flex h-14 items-center"><Avatar name={user.username} path={user.avatar_path} frame={i?.id} className="size-10" /></span>}
                   <span className="font-bold">{i?.name ?? "None"}</span>
                   {i && <span style={{ color: RARITY[i.rarity] }} className="capitalize">{i.rarity}</span>}

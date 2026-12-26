@@ -37,7 +37,7 @@ export const RARITY = {
 } as const;
 
 export type Collectible = {
-  id: string; kind: "frame" | "decoration" | "badge"; name: string; description: string;
+  id: string; kind: "card" | "frame" | "decoration" | "badge"; name: string; description: string;
   rarity: keyof typeof RARITY; rule: string; starts: string | null; ends: string | null;
 };
 export const COLLECTIBLE_FIELDS = "id, kind, name, description, rarity, rule, starts, ends";

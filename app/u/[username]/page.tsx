@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ActivityList, { ACTIVITY_FIELDS, type Activity } from "@/components/ActivityList";
 import Avatar from "@/components/Avatar";
 import Banner from "@/components/Banner";
+import CardFrame from "@/components/CardFrame";
 import CollectibleCard from "@/components/CollectibleCard";
 import DecoratedName from "@/components/DecoratedName";
 import FollowButton from "@/components/FollowButton";
@@ -35,7 +36,7 @@ export default async function ProfilePage({ params, searchParams }: {
 
   const supabase = await createClient();
   const { data: user, error } = await supabase.from("profiles")
-    .select("id, username, reputation, created_at, is_owner, is_trusted, bio, avatar_path, banner_path, banner_preset, banner_x, banner_y, banner_zoom, banner_effects, theme, custom_accent, frame, decoration, favourites, xp, level")
+    .select("id, username, reputation, created_at, is_owner, is_trusted, bio, avatar_path, banner_path, banner_preset, banner_x, banner_y, banner_zoom, banner_effects, theme, custom_accent, frame, card_frame, decoration, favourites, xp, level")
     .eq("username", username).maybeSingle();
   if (error) throw new Error("Could not load this profile.");
   if (!user) notFound();
@@ -106,9 +107,9 @@ export default async function ProfilePage({ params, searchParams }: {
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/40"><div className="xp-fill h-full" style={{ width: `${percent}%` }} /></div>
             {mine && <Link href="/settings/appearance" className="btn-ghost mt-3 !py-2">Equip and showcase</Link>}
           </div>
-          {(["frame", "decoration", "badge"] as const).map((kind) => (
+          {(["card", "frame", "decoration", "badge"] as const).map((kind) => (
             <section key={kind}>
-              <h2 className="mt-8 text-lg font-bold">{kind === "frame" ? "Avatar frames" : kind === "decoration" ? "Name decorations" : "Badges"}</h2>
+              <h2 className="mt-8 text-lg font-bold">{kind === "card" ? "Profile card frames" : kind === "frame" ? "Avatar frames" : kind === "decoration" ? "Name decorations" : "Badges"}</h2>
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {items.filter((i) => i.kind === kind).map((i) => (
                   <CollectibleCard key={i.id} item={i} unlockedAt={unlocked.get(i.id)} name={user.username} avatar={user.avatar_path} />
@@ -225,50 +226,52 @@ export default async function ProfilePage({ params, searchParams }: {
 
   return (
     <div className="themed wrap !max-w-4xl py-4 sm:py-8" style={themeStyle(user.theme, user.custom_accent)} data-theme-id={user.theme}>
-      <div className="card animate-rise !p-0 shadow-[0_0_44px_-14px_var(--accent)]">
-        <Banner look={user} className="h-36 rounded-t-2xl sm:h-56" />
-        <div className="p-5 sm:p-8">
-          <div className="relative -mt-16 mb-3 flex w-fit sm:-mt-24">
-            <span className="rounded-full bg-ink p-1 shadow-[0_0_28px_var(--accent)]">
-              <Avatar name={user.username} path={user.avatar_path} frame={user.frame} className="size-24 text-4xl sm:size-28" />
-            </span>
-            {online && <span aria-label="Online" title="Online" className="absolute bottom-2 right-2 z-10 size-4 rounded-full border-2 border-ink bg-brand shadow-[0_0_10px_2px_rgba(52,211,153,0.9)]" />}
-          </div>
-          <h1 className="break-words !font-sans text-2xl font-extrabold sm:text-4xl">
-            <DecoratedName name={user.username} decoration={user.decoration} />
-            <OwnerBadge show={user.is_owner} /><TrustedBadge show={user.is_trusted} />
-          </h1>
-          <p className="chip mt-2">Lv {user.level} · {levelTitle(user.level)}</p>
-          {user.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap break-words">{user.bio}</p>}
-          <p className="mt-3 flex gap-4 text-sm">
-            <Link href={`/u/${user.username}/followers`} className="py-1 hover:text-[var(--accent)]"><b>{access.followers}</b> <span className="text-muted">{access.followers === 1 ? "follower" : "followers"}</span></Link>
-            <Link href={`/u/${user.username}/following`} className="py-1 hover:text-[var(--accent)]"><b>{access.following}</b> <span className="text-muted">following</span></Link>
-            {access.follows_me && <span className="chip">Follows you</span>}
-          </p>
-          <div className="mt-4 flex flex-wrap items-start gap-3">
-            {mine && (
-              <>
-                <Link href="/settings" className="btn-ghost !py-2">Edit profile</Link>
-                <Link href="/settings/appearance" className="btn-primary !py-2">Customise</Link>
-                <Link href="/settings/privacy" className="btn-ghost !py-2">Privacy</Link>
-              </>
-            )}
-            {viewer && !mine && (
-              <>
-                {(access.can_follow || access.status) && <FollowButton userId={user.id} status={access.status} />}
-                {access.can_message && <Link href={`/messages/${user.username}`} className="btn-primary !py-2"><Icon name="chat" className="size-4" />Message</Link>}
-              </>
-            )}
-          </div>
-          {viewer && !mine && <UserSafety userId={user.id} username={user.username} blocked={Boolean(block?.data)} />}
-          {open && (
-            <div className="mt-5">
-              <XpBar xp={user.xp} level={user.level} />
-              {mine && <Link href="/xp" className="mt-2 inline-block text-sm text-[var(--accent)]">XP history and rewards →</Link>}
+      <CardFrame id={user.card_frame}>
+        <div className="card animate-rise !p-0 shadow-[0_0_44px_-14px_var(--accent)]">
+          <Banner look={user} className="h-36 rounded-t-2xl sm:h-56" />
+          <div className="p-5 sm:p-8">
+            <div className="relative -mt-16 mb-3 flex w-fit sm:-mt-24">
+              <span className="rounded-full bg-ink p-1 shadow-[0_0_28px_var(--accent)]">
+                <Avatar name={user.username} path={user.avatar_path} frame={user.frame} className="size-24 text-4xl sm:size-28" />
+              </span>
+              {online && <span aria-label="Online" title="Online" className="absolute bottom-2 right-2 z-10 size-4 rounded-full border-2 border-ink bg-brand shadow-[0_0_10px_2px_rgba(52,211,153,0.9)]" />}
             </div>
-          )}
+            <h1 className="break-words !font-sans text-2xl font-extrabold sm:text-4xl">
+              <DecoratedName name={user.username} decoration={user.decoration} />
+              <OwnerBadge show={user.is_owner} /><TrustedBadge show={user.is_trusted} />
+            </h1>
+            <p className="chip mt-2">Lv {user.level} · {levelTitle(user.level)}</p>
+            {user.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap break-words">{user.bio}</p>}
+            <p className="mt-3 flex gap-4 text-sm">
+              <Link href={`/u/${user.username}/followers`} className="py-1 hover:text-[var(--accent)]"><b>{access.followers}</b> <span className="text-muted">{access.followers === 1 ? "follower" : "followers"}</span></Link>
+              <Link href={`/u/${user.username}/following`} className="py-1 hover:text-[var(--accent)]"><b>{access.following}</b> <span className="text-muted">following</span></Link>
+              {access.follows_me && <span className="chip">Follows you</span>}
+            </p>
+            <div className="mt-4 flex flex-wrap items-start gap-3">
+              {mine && (
+                <>
+                  <Link href="/settings" className="btn-ghost !py-2">Edit profile</Link>
+                  <Link href="/settings/appearance" className="btn-primary !py-2">Customise</Link>
+                  <Link href="/settings/privacy" className="btn-ghost !py-2">Privacy</Link>
+                </>
+              )}
+              {viewer && !mine && (
+                <>
+                  {(access.can_follow || access.status) && <FollowButton userId={user.id} status={access.status} />}
+                  {access.can_message && <Link href={`/messages/${user.username}`} className="btn-primary !py-2"><Icon name="chat" className="size-4" />Message</Link>}
+                </>
+              )}
+            </div>
+            {viewer && !mine && <UserSafety userId={user.id} username={user.username} blocked={Boolean(block?.data)} />}
+            {open && (
+              <div className="mt-5">
+                <XpBar xp={user.xp} level={user.level} />
+                {mine && <Link href="/xp" className="mt-2 inline-block text-sm text-[var(--accent)]">XP history and rewards →</Link>}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      </CardFrame>
 
       {open && (
         <nav aria-label="Profile sections" className="mt-4 flex gap-2 overflow-x-auto pb-1">

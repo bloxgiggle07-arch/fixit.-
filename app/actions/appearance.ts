@@ -79,6 +79,7 @@ export async function saveLook(_: FormState, form: FormData): Promise<FormState>
     theme,
     custom_accent: form.get("custom") === "on" ? accent : null,
     frame: String(form.get("frame") ?? "") || null,
+    card_frame: String(form.get("card_frame") ?? "") || null,
     decoration: String(form.get("decoration") ?? "") || null,
     favourites,
   });
