@@ -75,4 +75,5 @@ Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying 
 
 1. Run `supabase/profiles.sql` once in the Supabase SQL editor (after `community.sql`) **before** deploying this version.
 2. No new environment variables. Existing members get XP, badges and frames for what they have already done.
-3. Special frames (Guardian, Founder's Seal) are granted by the owner under Owner dashboard → Users.
+3. Then run `supabase/owner-unlock.sql` so the owner account has everything unlocked.
+4. Special frames (Guardian, Founder's Seal) are granted by the owner under Owner dashboard → Users.

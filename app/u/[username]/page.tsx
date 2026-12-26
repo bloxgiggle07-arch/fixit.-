@@ -134,7 +134,7 @@ export default async function ProfilePage({ params, searchParams }: {
       body = (
         <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {badgesFor(stats).map((b) => {
-            const done = have.has(b.name) || b.earned;
+            const done = user.is_owner || have.has(b.name) || b.earned;
             return (
               <li key={b.name} className={`card !p-4 ${done ? "!border-gold/70 shadow-[0_0_24px_rgba(232,195,106,0.25)]" : "opacity-55"}`}>
                 <Icon name={done ? "trophy" : "Other"} className={`size-7 ${done ? "text-gold" : "text-muted"}`} />

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import BannerEditor from "@/components/BannerEditor";
 import LookForm from "@/components/LookForm";
 import { createClient, getUserId } from "@/lib/supabase/server";
-import { COLLECTIBLE_FIELDS, type Collectible } from "@/lib/cosmetics";
+import { COLLECTIBLE_FIELDS, THEMES, type Collectible } from "@/lib/cosmetics";
 
 export const metadata = { title: "Customise profile" };
 
@@ -13,7 +13,7 @@ export default async function AppearancePage() {
   const supabase = await createClient();
   const [me, catalogue, owned, badges] = await Promise.all([
     supabase.from("profiles")
-      .select("username, avatar_path, xp, level, theme, custom_accent, frame, decoration, favourites, banner_path, banner_preset, banner_x, banner_y, banner_zoom, banner_effects")
+      .select("username, avatar_path, xp, level, theme, custom_accent, frame, decoration, favourites, banner_path, banner_preset, banner_x, banner_y, banner_zoom, banner_effects, is_owner")
       .eq("id", userId).single(),
     supabase.from("collectibles").select(COLLECTIBLE_FIELDS).order("sort"),
     supabase.from("user_collectibles").select("item_id").eq("user_id", userId),
@@ -31,7 +31,7 @@ export default async function AppearancePage() {
         initial={{ theme: p.theme, custom_accent: p.custom_accent, frame: p.frame, decoration: p.decoration, favourites: p.favourites }}
         items={catalogue.data as Collectible[]}
         owned={(owned.data ?? []).map((o) => o.item_id)}
-        badges={(badges.data ?? []).map((b) => b.badge)}
+        badges={p.is_owner ? Object.values(THEMES).flatMap((t) => ("needs" in t ? [t.needs] : [])) : (badges.data ?? []).map((b) => b.badge)}
         user={{ username: p.username, avatar_path: p.avatar_path, xp: p.xp, level: p.level }} />
     </div>
   );
