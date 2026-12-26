@@ -1,133 +1,284 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ActivityList, { ACTIVITY_FIELDS, type Activity } from "@/components/ActivityList";
 import Avatar from "@/components/Avatar";
+import Banner from "@/components/Banner";
+import CollectibleCard from "@/components/CollectibleCard";
+import DecoratedName from "@/components/DecoratedName";
+import FollowButton from "@/components/FollowButton";
 import Icon from "@/components/Icon";
-import TrustedBadge from "@/components/TrustedBadge";
-import UserSafety from "@/components/UserSafety";
+import MemberRow, { type Member } from "@/components/MemberRow";
 import OwnerBadge from "@/components/OwnerBadge";
 import ProblemCard from "@/components/ProblemCard";
+import TrustedBadge from "@/components/TrustedBadge";
+import UserSafety from "@/components/UserSafety";
+import XpBar from "@/components/XpBar";
 import { createClient, getUserId } from "@/lib/supabase/server";
-import { ACCENTS, formatDate, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
+import { formatDate, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
 import { badgesFor } from "@/lib/badges";
-import { photoUrl, PROFILE_BUCKET } from "@/lib/photos";
+import { COLLECTIBLE_FIELDS, levelTitle, themeStyle, type Collectible } from "@/lib/cosmetics";
+
+const TABS = [["overview", "Overview"], ["posts", "Posts"], ["solutions", "Solutions"], ["achievements", "Achievements"], ["collectibles", "Collectibles"]] as const;
 
 type Answer = {
   id: string; body: string; votes: number; accepted: boolean; problem_id: string;
   problems: { title: string } | null;
 };
 
-export default async function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
+export default async function ProfilePage({ params, searchParams }: {
+  params: Promise<{ username: string }>; searchParams: Promise<{ tab?: string }>;
+}) {
   const { username } = await params;
   if (!/^[a-z0-9_]{3,20}$/.test(username)) notFound();
+  const wanted = (await searchParams).tab;
+  const tab = TABS.find(([id]) => id === wanted)?.[0] ?? "overview";
 
   const supabase = await createClient();
   const { data: user, error } = await supabase.from("profiles")
-    .select("id, username, reputation, created_at, is_owner, is_trusted, bio, accent, avatar_path, banner_path")
+    .select("id, username, reputation, created_at, is_owner, is_trusted, bio, avatar_path, banner_path, banner_preset, banner_x, banner_y, banner_zoom, banner_effects, theme, custom_accent, frame, decoration, favourites, xp, level")
     .eq("username", username).maybeSingle();
   if (error) throw new Error("Could not load this profile.");
   if (!user) notFound();
 
   const head = { count: "exact" as const, head: true };
-  const [viewer, ahead, posted, answered, solutionCount, acceptedCount, voted] = await Promise.all([
+  const [viewer, accessResult, presence, rewards] = await Promise.all([
     getUserId(),
-    supabase.from("profiles").select("*", head).gt("reputation", user.reputation),
-    supabase.from("problems").select(PROBLEM_FIELDS, { count: "exact" }).eq("author_id", user.id)
-      .order("created_at", { ascending: false }).limit(12),
-    supabase.from("solutions").select("id, body, votes, accepted, problem_id, problems(title)")
-      .eq("author_id", user.id).order("created_at", { ascending: false }).limit(12),
-    supabase.from("solutions").select("*", head).eq("author_id", user.id),
-    supabase.from("solutions").select("*", head).eq("author_id", user.id).eq("accepted", true),
-    supabase.from("solutions").select("votes").eq("author_id", user.id).gt("votes", 0).limit(1000),
+    supabase.rpc("profile_access", { who: user.id }),
+    supabase.from("presence").select("last_seen").eq("user_id", user.id).maybeSingle(),
+    supabase.from("competition_winners").select("rank").eq("user_id", user.id).eq("voided", false),
   ]);
-  const block = viewer && viewer !== user.id
+  if (accessResult.error) throw new Error("Could not load this profile.");
+  const access = accessResult.data;
+  const mine = viewer === user.id;
+  const open = access.see_profile as boolean;
+  const online = presence.data && Date.now() - Date.parse(presence.data.last_seen) < 3 * 60_000;
+  const block = viewer && !mine
     ? await supabase.from("blocks").select("blocked_id").eq("blocked_id", user.id).maybeSingle() : null;
-  const { data: rewards } = await supabase.from("competition_winners").select("week_start, rank")
-    .eq("user_id", user.id).eq("voided", false).order("week_start", { ascending: false });
-  const champion = rewards?.filter((r) => r.rank === 1).length ?? 0;
-  const podium = rewards?.length ?? 0;
-  const problems = (posted.data ?? []) as unknown as Problem[];
-  const answers = (answered.data ?? []) as unknown as Answer[];
-  const stats = {
-    problems: posted.count ?? problems.length,
-    solutions: solutionCount.count ?? 0,
-    accepted: acceptedCount.count ?? 0,
-    upvotes: (voted.data ?? []).reduce((sum, s) => sum + s.votes, 0),
-    reputation: user.reputation,
-  };
-  const accent = ACCENTS[user.accent as keyof typeof ACCENTS] ?? ACCENTS.emerald;
+  const champion = rewards.data?.filter((r) => r.rank === 1).length ?? 0;
+  const podium = rewards.data?.length ?? 0;
+
+  // Collectibles: the database only returns unlock rows the viewer is allowed to see.
+  const [catalogue, owned] = await Promise.all([
+    supabase.from("collectibles").select(COLLECTIBLE_FIELDS).order("sort"),
+    supabase.from("user_collectibles").select("item_id, unlocked_at").eq("user_id", user.id),
+  ]);
+  const items = (catalogue.data ?? []) as Collectible[];
+  const unlocked = new Map((owned.data ?? []).map((o) => [o.item_id as string, o.unlocked_at as string]));
+  const percent = items.length ? Math.round((unlocked.size / items.length) * 100) : 0;
+  const favourites = (user.favourites as string[]).map((id) => items.find((i) => i.id === id)).filter((i) => i && unlocked.has(i.id)) as Collectible[];
+
+  // Only load what this tab shows, and only if the viewer may see it.
+  let body: React.ReactNode = null;
+  if (!open) {
+    body = (
+      <div className="card mt-4 text-center">
+        <Icon name="shield" className="size-10 text-[var(--accent)]" />
+        <p className="mt-2 font-bold">This profile is private</p>
+        <p className="text-sm text-muted">Follow @{user.username} to see more. They approve each request.</p>
+      </div>
+    );
+  } else if (tab === "posts") {
+    const { data } = await supabase.from("problems").select(PROBLEM_FIELDS).eq("author_id", user.id)
+      .order("created_at", { ascending: false }).limit(30);
+    const problems = (data ?? []) as unknown as Problem[];
+    body = problems.length === 0 ? <p className="card mt-4 text-muted">No problems posted yet.</p> : (
+      <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard key={p.id} problem={p} />)}</div>
+    );
+  } else if (tab === "solutions") {
+    const { data } = await supabase.from("solutions").select("id, body, votes, accepted, problem_id, problems(title)")
+      .eq("author_id", user.id).order("created_at", { ascending: false }).limit(30);
+    const answers = (data ?? []) as unknown as Answer[];
+    body = answers.length === 0 ? <p className="card mt-4 text-muted">No solutions yet.</p> : answers.map((a) => (
+      <Link key={a.id} href={`/problems/${a.problem_id}`} className="card card-hover mt-4 block break-words">
+        <h3 className="font-bold">{a.problems?.title}</h3>
+        <p className="mt-2 line-clamp-2 text-sm text-muted">{a.body}</p>
+        <p className="mt-3 text-xs text-muted">▲ {a.votes}{a.accepted && " · ✓ Accepted"}</p>
+      </Link>
+    ));
+  } else if (tab === "achievements" || tab === "collectibles") {
+    if (!access.see_achievements) {
+      body = <p className="card mt-4 text-muted">@{user.username} keeps this private.</p>;
+    } else if (tab === "collectibles") {
+      body = (
+        <>
+          <div className="card mt-4 !p-4">
+            <p className="font-bold">Collection {percent}% complete <span className="text-sm font-normal text-muted">({unlocked.size} of {items.length})</span></p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/40"><div className="xp-fill h-full" style={{ width: `${percent}%` }} /></div>
+            {mine && <Link href="/settings/appearance" className="btn-ghost mt-3 !py-2">Equip and showcase</Link>}
+          </div>
+          {(["frame", "decoration", "badge"] as const).map((kind) => (
+            <section key={kind}>
+              <h2 className="mt-8 text-lg font-bold">{kind === "frame" ? "Avatar frames" : kind === "decoration" ? "Name decorations" : "Badges"}</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {items.filter((i) => i.kind === kind).map((i) => (
+                  <CollectibleCard key={i.id} item={i} unlockedAt={unlocked.get(i.id)} name={user.username} avatar={user.avatar_path} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </>
+      );
+    } else {
+      const [posted, shared, accepted, voted, earned] = await Promise.all([
+        supabase.from("problems").select("id", head).eq("author_id", user.id),
+        supabase.from("solutions").select("id", head).eq("author_id", user.id),
+        supabase.from("solutions").select("id", head).eq("author_id", user.id).eq("accepted", true),
+        supabase.from("solutions").select("votes").eq("author_id", user.id).gt("votes", 0).limit(1000),
+        supabase.from("achievements").select("badge").eq("user_id", user.id),
+      ]);
+      const have = new Set((earned.data ?? []).map((a) => a.badge as string));
+      const stats = {
+        problems: posted.count ?? 0, solutions: shared.count ?? 0, accepted: accepted.count ?? 0,
+        upvotes: (voted.data ?? []).reduce((sum, s) => sum + s.votes, 0), reputation: user.reputation,
+      };
+      body = (
+        <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {badgesFor(stats).map((b) => {
+            const done = have.has(b.name) || b.earned;
+            return (
+              <li key={b.name} className={`card !p-4 ${done ? "!border-gold/70 shadow-[0_0_24px_rgba(232,195,106,0.25)]" : "opacity-55"}`}>
+                <Icon name={done ? "trophy" : "Other"} className={`size-7 ${done ? "text-gold" : "text-muted"}`} />
+                <p className="mt-2 font-extrabold">{b.name}</p>
+                <p className="text-xs text-muted">{b.how}</p>
+                <p className="mt-2 text-xs font-bold text-brand">{done ? "Unlocked" : `${b.progress} / ${b.goal}`}</p>
+              </li>
+            );
+          })}
+        </ul>
+      );
+    }
+  } else {
+    const [posted, shared, accepted, ahead, feed, recent, suggested] = await Promise.all([
+      supabase.from("problems").select("id", head).eq("author_id", user.id),
+      supabase.from("solutions").select("id", head).eq("author_id", user.id),
+      supabase.from("solutions").select("id", head).eq("author_id", user.id).eq("accepted", true),
+      supabase.from("profiles").select("id", head).gt("reputation", user.reputation),
+      access.see_activity ? supabase.from("activity").select(ACTIVITY_FIELDS).eq("actor_id", user.id).order("id", { ascending: false }).limit(5) : null,
+      supabase.rpc("follow_list", { who: user.id, kind: "followers", search: "", skip: 0 }),
+      mine ? supabase.rpc("suggested_members") : null,
+    ]);
+    const stats = [
+      ["Reputation", user.reputation], ["Problems", posted.count ?? 0], ["Solutions", shared.count ?? 0], ["Accepted", accepted.count ?? 0],
+    ] as const;
+    const followers = ((recent.data ?? []) as Member[]).slice(0, 6);
+    body = (
+      <>
+        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {stats.map(([label, value]) => (
+            <div key={label} className="card flex flex-col-reverse !p-4 text-center">
+              <dt className="text-xs text-muted">{label}</dt>
+              <dd className="font-display text-2xl font-black text-[var(--accent)]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-sm text-muted">
+          {user.reputation > 0 && ahead.count !== null && <b className="text-[var(--accent)]">Rank #{ahead.count + 1} · </b>}
+          Joined {formatDate(user.created_at)}
+        </p>
+        {podium > 0 && (
+          <div className="card mt-4 flex flex-wrap items-center gap-3 !border-gold/70 !p-4">
+            <Icon name="trophy" className="size-8 text-gold" />
+            {champion > 0 && <span className="chip !border-gold/60 !text-gold">Weekly Champion ×{champion}</span>}
+            <span className="chip">Top 3 finishes ×{podium}</span>
+          </div>
+        )}
+        {favourites.length > 0 && (
+          <section>
+            <h2 className="mt-8 text-lg font-bold">Showcase</h2>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {favourites.map((i) => <CollectibleCard key={i.id} item={i} unlockedAt={unlocked.get(i.id)} name={user.username} avatar={user.avatar_path} />)}
+            </div>
+          </section>
+        )}
+        {followers.length > 0 && (
+          <section>
+            <h2 className="mt-8 text-lg font-bold">Recent followers</h2>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {followers.map((f) => (
+                <Link key={f.id} href={`/u/${f.username}`} className="flex w-16 flex-col items-center gap-1 text-xs">
+                  <Avatar name={f.username} path={f.avatar_path} frame={f.frame} className="size-12" />
+                  <span className="w-full truncate text-center text-muted">@{f.username}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+        <h2 className="mt-8 text-lg font-bold">Recent activity</h2>
+        <div className="mt-3">
+          {!access.see_activity ? <p className="card text-muted">Activity is private.</p>
+            : feed?.data?.length ? <ActivityList items={feed.data as unknown as Activity[]} />
+            : <p className="card text-muted">Nothing yet.</p>}
+        </div>
+        {mine && (suggested?.data as Member[] | undefined)?.length ? (
+          <section>
+            <h2 className="mt-8 text-lg font-bold">People you might follow</h2>
+            <div className="mt-3 space-y-3">
+              {(suggested!.data as Member[]).map((m) => (
+                <MemberRow key={m.id} member={m}><FollowButton userId={m.id} status={null} /></MemberRow>
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </>
+    );
+  }
 
   return (
-    <div className="wrap py-6 sm:py-10" style={{ "--accent": accent } as React.CSSProperties}>
-      <div className="card animate-rise overflow-hidden !border-[var(--accent)]/50 !p-0 shadow-[0_0_40px_-12px_var(--accent)]">
-        <div className={`h-32 border-b border-[var(--accent)]/30 bg-center sm:h-52 ${user.banner_path ? "bg-cover" : ""}`} style={{
-          backgroundImage: user.banner_path
-            ? `url("${photoUrl(user.banner_path, PROFILE_BUCKET)}")`
-            : "repeating-linear-gradient(60deg, rgb(232 195 106 / 0.09) 0 1px, transparent 1px 22px), repeating-linear-gradient(-60deg, rgb(232 195 106 / 0.09) 0 1px, transparent 1px 22px), radial-gradient(ellipse at 15% 130%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 65%), linear-gradient(120deg, #06251b, #0d3b2c 50%, #04130e)",
-        }} />
+    <div className="themed wrap !max-w-4xl py-4 sm:py-8" style={themeStyle(user.theme, user.custom_accent)} data-theme-id={user.theme}>
+      <div className="card animate-rise !p-0 shadow-[0_0_44px_-14px_var(--accent)]">
+        <Banner look={user} className="h-36 rounded-t-2xl sm:h-56" />
         <div className="p-5 sm:p-8">
-          <div className="-mt-16 mb-3 w-fit rounded-full border-2 border-[var(--accent)] bg-ink p-1 shadow-[0_0_28px_var(--accent)] sm:-mt-24">
-            <Avatar name={user.username} path={user.avatar_path} className="size-24 text-4xl sm:size-28" />
+          <div className="relative -mt-16 mb-3 flex w-fit sm:-mt-24">
+            <span className="rounded-full bg-ink p-1 shadow-[0_0_28px_var(--accent)]">
+              <Avatar name={user.username} path={user.avatar_path} frame={user.frame} className="size-24 text-4xl sm:size-28" />
+            </span>
+            {online && <span aria-label="Online" title="Online" className="absolute bottom-2 right-2 z-10 size-4 rounded-full border-2 border-ink bg-brand shadow-[0_0_10px_2px_rgba(52,211,153,0.9)]" />}
           </div>
-          <h1 className="break-words !font-sans text-2xl font-extrabold sm:text-4xl">@{user.username}<OwnerBadge show={user.is_owner} /><TrustedBadge show={user.is_trusted} /></h1>
+          <h1 className="break-words !font-sans text-2xl font-extrabold sm:text-4xl">
+            <DecoratedName name={user.username} decoration={user.decoration} />
+            <OwnerBadge show={user.is_owner} /><TrustedBadge show={user.is_trusted} />
+          </h1>
+          <p className="chip mt-2">Lv {user.level} · {levelTitle(user.level)}</p>
           {user.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap break-words">{user.bio}</p>}
-          <p className="mt-3 text-sm text-muted">
-            {user.reputation > 0 && ahead.count !== null && <b className="text-[var(--accent)]">Rank #{ahead.count + 1} · </b>}
-            Joined {formatDate(user.created_at)}
+          <p className="mt-3 flex gap-4 text-sm">
+            <Link href={`/u/${user.username}/followers`} className="py-1 hover:text-[var(--accent)]"><b>{access.followers}</b> <span className="text-muted">{access.followers === 1 ? "follower" : "followers"}</span></Link>
+            <Link href={`/u/${user.username}/following`} className="py-1 hover:text-[var(--accent)]"><b>{access.following}</b> <span className="text-muted">following</span></Link>
+            {access.follows_me && <span className="chip">Follows you</span>}
           </p>
-          {viewer === user.id && <Link href="/settings" className="btn-ghost mt-4 !py-2">Edit profile</Link>}
-          {viewer && viewer !== user.id && (
-            <div className="mt-4">
-              <Link href={`/messages/${user.username}`} className="btn-primary !py-2"><Icon name="chat" className="size-4" />Message</Link>
-              <UserSafety userId={user.id} username={user.username} blocked={Boolean(block?.data)} />
+          <div className="mt-4 flex flex-wrap items-start gap-3">
+            {mine && (
+              <>
+                <Link href="/settings" className="btn-ghost !py-2">Edit profile</Link>
+                <Link href="/settings/appearance" className="btn-primary !py-2">Customise</Link>
+                <Link href="/settings/privacy" className="btn-ghost !py-2">Privacy</Link>
+              </>
+            )}
+            {viewer && !mine && (
+              <>
+                {(access.can_follow || access.status) && <FollowButton userId={user.id} status={access.status} />}
+                {access.can_message && <Link href={`/messages/${user.username}`} className="btn-primary !py-2"><Icon name="chat" className="size-4" />Message</Link>}
+              </>
+            )}
+          </div>
+          {viewer && !mine && <UserSafety userId={user.id} username={user.username} blocked={Boolean(block?.data)} />}
+          {open && (
+            <div className="mt-5">
+              <XpBar xp={user.xp} level={user.level} />
+              {mine && <Link href="/xp" className="mt-2 inline-block text-sm text-[var(--accent)]">XP history and rewards →</Link>}
             </div>
           )}
         </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {Object.entries(stats).reverse().map(([label, value]) => (
-          <div key={label} className="card flex flex-col-reverse !p-4 text-center first:max-sm:col-span-2">
-            <dt className="text-xs capitalize text-muted">{label}</dt>
-            <dd className="font-display text-2xl font-black text-[var(--accent)]">{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      {podium > 0 && (
-        <div className="card mt-4 flex flex-wrap items-center gap-3 !border-gold/70 !p-4 shadow-[0_0_28px_rgba(232,195,106,0.3)]">
-          <Icon name="trophy" className="size-8 text-gold" />
-          {champion > 0 && <span className="chip !border-gold/60 !text-gold">Weekly Champion ×{champion}</span>}
-          <span className="chip">Top 3 finishes ×{podium}</span>
-        </div>
+      {open && (
+        <nav aria-label="Profile sections" className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          {TABS.map(([id, label]) => (
+            <Link key={id} href={`/u/${user.username}${id === "overview" ? "" : `?tab=${id}`}`} scroll={false} aria-current={tab === id ? "page" : undefined}
+              className={`chip shrink-0 !px-4 !py-2 ${tab === id ? "!border-[var(--accent)] shadow-[0_0_16px_-4px_var(--accent)]" : "opacity-75"}`}>{label}</Link>
+          ))}
+        </nav>
       )}
-
-      <h2 className="mt-10 text-xl font-bold">Achievements</h2>
-      <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {badgesFor(stats).map((b) => (
-          <li key={b.name} className={`card !p-4 ${b.earned ? "!border-gold/70 shadow-[0_0_24px_rgba(232,195,106,0.25)]" : "opacity-55"}`}>
-            <Icon name={b.earned ? "trophy" : "Other"} className={`size-7 ${b.earned ? "text-gold" : "text-muted"}`} />
-            <p className="mt-2 font-extrabold">{b.name}</p>
-            <p className="text-xs text-muted">{b.how}</p>
-            <p className="mt-2 text-xs font-bold text-brand">{b.earned ? "Unlocked" : `${b.progress} / ${b.goal}`}</p>
-          </li>
-        ))}
-      </ul>
-
-      <h2 className="mt-10 text-xl font-bold">Recent problems</h2>
-      {problems.length === 0 && <p className="mt-3 text-muted">None yet.</p>}
-      <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {problems.map((p) => <ProblemCard key={p.id} problem={p} />)}
-      </div>
-
-      <h2 className="mt-10 text-xl font-bold">Recent solutions</h2>
-      {answers.length === 0 && <p className="mt-3 text-muted">None yet.</p>}
-      {answers.map((a) => (
-        <Link key={a.id} href={`/problems/${a.problem_id}`} className="card card-hover mt-4 block break-words">
-          <h3 className="font-bold">{a.problems?.title}</h3>
-          <p className="mt-2 line-clamp-2 text-sm text-muted">{a.body}</p>
-          <p className="mt-3 text-xs text-muted">▲ {a.votes}{a.accepted && " · ✓ Accepted"}</p>
-        </Link>
-      ))}
+      {body}
     </div>
   );
 }

@@ -29,6 +29,12 @@ export async function setExcluded(userId: string, value: boolean) {
 export async function voidWinner(week: string, userId: string, value: boolean) {
   return run("void_winner", { week, target: userId, value });
 }
+export async function grantFrame(userId: string, _: FormState, form: FormData): Promise<FormState> {
+  const item = String(form.get("item") ?? "");
+  const value = form.get("remove") !== "on";
+  const result = await run("grant_collectible", { target: userId, item, value });
+  return result.error ? result : { message: value ? "Frame granted." : "Frame removed." };
+}
 export async function setWeek(_: FormState, form: FormData): Promise<FormState> {
   const title = String(form.get("title") ?? "").trim();
   const prize = String(form.get("prize") ?? "").trim();

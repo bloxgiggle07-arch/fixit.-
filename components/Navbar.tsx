@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
 import Avatar from "./Avatar";
+import Heartbeat from "./Heartbeat";
 import BottomNav from "./BottomNav";
 import Crown from "./Crown";
 import Logo from "./Logo";
@@ -10,14 +11,14 @@ import LiveBadge from "./LiveBadge";
 
 export default async function Navbar() {
   const userId = await getUserId();
-  let profile: { username: string; reputation: number; is_owner: boolean; avatar_path: string | null } | null = null;
+  let profile: { username: string; reputation: number; is_owner: boolean; avatar_path: string | null; frame: string | null } | null = null;
   let unread = 0;
   let unreadMessages = 0;
   let suspended = false;
   if (userId) {
     const supabase = await createClient();
     const [me, notes, mail, ban] = await Promise.all([
-      supabase.from("profiles").select("username, reputation, is_owner, avatar_path").eq("id", userId).maybeSingle(),
+      supabase.from("profiles").select("username, reputation, is_owner, avatar_path, frame").eq("id", userId).maybeSingle(),
       supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
       supabase.from("messages").select("id", { count: "exact", head: true }).eq("recipient_id", userId).is("read_at", null),
       supabase.from("suspensions").select("user_id").eq("user_id", userId).maybeSingle(),
@@ -42,7 +43,7 @@ export default async function Navbar() {
     <>
       {profile && (
         <Link href={`/u/${profile.username}`} className="flex items-center gap-2 py-2 text-sm text-muted hover:text-white">
-          <Avatar name={profile.username} path={profile.avatar_path} />
+          <Avatar name={profile.username} path={profile.avatar_path} frame={profile.frame} />
           <span>@{profile.username} · <b className="text-gold">{profile.reputation} pts</b></span>
         </Link>
       )}
@@ -82,6 +83,7 @@ export default async function Navbar() {
           Your account is suspended. You can read FIXIT, but you can&apos;t post, vote or send messages.
         </p>
       )}
+      {userId && <Heartbeat />}
       <BottomNav username={profile?.username} />
     </>
   );

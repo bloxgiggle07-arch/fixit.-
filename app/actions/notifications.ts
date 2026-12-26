@@ -8,9 +8,15 @@ import type { FormState } from "./auth";
 export async function openNotification(id: string) {
   const supabase = await createClient();
   const { data } = await supabase.from("notifications").update({ read_at: new Date().toISOString() })
-    .eq("id", id).select("problem_id").maybeSingle();
+    .eq("id", id).select("type, problem_id, actor:profiles!notifications_actor_id_fkey(username)").maybeSingle();
   revalidatePath("/", "layout");
-  redirect(data ? `/problems/${data.problem_id}` : "/notifications");
+  if (!data) redirect("/notifications");
+  if (data.problem_id) redirect(`/problems/${data.problem_id}`);
+  const username = (data.actor as unknown as { username: string } | null)?.username;
+  if (data.type === "follow_request") redirect("/settings/privacy");
+  if (data.type === "level_up") redirect("/xp");
+  if (data.type === "reward") redirect("/settings/appearance");
+  redirect(username ? `/u/${username}` : "/notifications");
 }
 
 export async function markAllRead(): Promise<FormState> {

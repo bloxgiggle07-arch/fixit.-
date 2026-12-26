@@ -9,13 +9,13 @@ export default async function OwnerPage() {
   const supabase = await requireOwner();
   const head = { count: "exact" as const, head: true };
   const [users, problems, solutions, trusted, suspended, problemReports, memberReports, activity] = await Promise.all([
-    supabase.from("profiles").select("*", head),
-    supabase.from("problems").select("*", head),
-    supabase.from("solutions").select("*", head),
-    supabase.from("profiles").select("*", head).eq("is_trusted", true),
-    supabase.from("suspensions").select("*", head),
-    supabase.from("reports").select("*", head),
-    supabase.from("user_reports").select("*", head).is("resolved_at", null),
+    supabase.from("profiles").select("id", head),
+    supabase.from("problems").select("id", head),
+    supabase.from("solutions").select("id", head),
+    supabase.from("profiles").select("id", head).eq("is_trusted", true),
+    supabase.from("suspensions").select("user_id", head),
+    supabase.from("reports").select("problem_id", head),
+    supabase.from("user_reports").select("id", head).is("resolved_at", null),
     supabase.from("activity").select(ACTIVITY_FIELDS).order("id", { ascending: false }).limit(5),
   ]);
   const stats = [

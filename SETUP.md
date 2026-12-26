@@ -70,3 +70,9 @@ Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying 
 1. Run `supabase/community.sql` once in the Supabase SQL editor (after `premium.sql`) **before** deploying this version.
 2. No new environment variables. Weekly results close automatically on Monday 00:05 India time.
 3. The owner is the profile with `is_owner = true`; it can only be set from the Supabase dashboard.
+
+## Banners, themes, followers, XP, collectibles and privacy
+
+1. Run `supabase/profiles.sql` once in the Supabase SQL editor (after `community.sql`) **before** deploying this version.
+2. No new environment variables. Existing members get XP, badges and frames for what they have already done.
+3. Special frames (Guardian, Founder's Seal) are granted by the owner under Owner dashboard → Users.

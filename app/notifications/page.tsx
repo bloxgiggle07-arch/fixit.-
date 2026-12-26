@@ -12,10 +12,15 @@ const text = {
   vote: "upvoted your solution on",
   accepted: "accepted your solution on",
   mention: "mentioned you on",
+  follow: "started following you",
+  follow_request: "asked to follow you",
+  follow_accepted: "accepted your follow request",
+  level_up: "You reached level",
+  reward: "You unlocked",
 };
 
 type Note = {
-  id: string; type: keyof typeof text; created_at: string; read_at: string | null;
+  id: string; type: keyof typeof text; detail: string; created_at: string; read_at: string | null;
   actor: { username: string; avatar_path: string | null } | null;
   problems: { title: string } | null;
 };
@@ -24,7 +29,7 @@ export default async function NotificationsPage() {
   if (!(await getUserId())) redirect("/login?next=/notifications");
   const supabase = await createClient();
   const { data, error } = await supabase.from("notifications")
-    .select("id, type, created_at, read_at, actor:profiles!notifications_actor_id_fkey(username, avatar_path), problems(title)")
+    .select("id, type, detail, created_at, read_at, actor:profiles!notifications_actor_id_fkey(username, avatar_path), problems(title)")
     .order("created_at", { ascending: false }).limit(50);
   if (error) throw new Error("Could not load notifications.");
   const notes = data as unknown as Note[];
@@ -36,7 +41,7 @@ export default async function NotificationsPage() {
         {notes.some((n) => !n.read_at) && <ActionButton action={markAllRead}>Mark all read</ActionButton>}
       </div>
       {notes.length === 0 && (
-        <p className="card mt-8 text-muted">Nothing yet. Replies, upvotes, accepted answers and @mentions appear here.</p>
+        <p className="card mt-8 text-muted">Nothing yet. Replies, upvotes, accepted answers, @mentions, followers and rewards appear here.</p>
       )}
       <ul className="mt-6 space-y-3">
         {notes.map((n) => (
@@ -45,7 +50,8 @@ export default async function NotificationsPage() {
               <button className={`card card-hover flex w-full cursor-pointer items-center gap-3 !p-4 text-left ${n.read_at ? "opacity-70" : "!border-brand/70"}`}>
                 <Avatar name={n.actor?.username} path={n.actor?.avatar_path} className="size-10" />
                 <span className="min-w-0 flex-1 break-words text-sm">
-                  <b className="text-gold">@{n.actor?.username}</b> {text[n.type]} <b>{n.problems?.title}</b>
+                  {n.type !== "level_up" && n.type !== "reward" && <b className="text-gold">@{n.actor?.username} </b>}
+                  {text[n.type]} <b>{n.detail || n.problems?.title}</b>
                   <span className="block text-xs text-muted">{formatDate(n.created_at)}</span>
                 </span>
                 {!n.read_at && <span aria-label="Unread" className="size-2.5 shrink-0 rounded-full bg-brand shadow-[0_0_10px_2px_rgba(52,211,153,0.8)]" />}

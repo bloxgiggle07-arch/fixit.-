@@ -72,3 +72,61 @@ h1, h2 { font-family: var(--font-display); color: #f4dc9b; letter-spacing: 0.01e
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Profile themes: only inside .themed ---------- */
+.themed .card {
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--base) 70%, transparent), rgb(5 14 12 / 0.9));
+}
+.themed h2 { color: var(--second); }
+.themed .chip { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--second); }
+
+/* ---------- Banners ---------- */
+.banner-default, .banner-aurora, .banner-embers, .banner-starfield, .banner-waves, .banner-runes, .banner-royal { background-size: 250% 250%; animation: drift 14s ease-in-out infinite alternate; }
+.banner-default { background-image: radial-gradient(ellipse at 20% 110%, color-mix(in srgb, var(--accent, #34d399) 60%, transparent), transparent 60%), linear-gradient(120deg, #04130e, var(--base, #0f3b2c), #04130e); }
+.banner-aurora { background-image: linear-gradient(115deg, #04211c, #0f766e, #4c1d95, #065f46, #04211c); }
+.banner-embers { background-image: radial-gradient(circle at 30% 90%, #f97316 0, transparent 35%), radial-gradient(circle at 75% 80%, #dc2626 0, transparent 30%), linear-gradient(180deg, #170606, #3b0d0d); }
+.banner-starfield { background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 20%, #fde68a, transparent), radial-gradient(1px 1px at 45% 80%, #bfdbfe, transparent), linear-gradient(135deg, #020617, #172554, #020617); }
+.banner-waves { background-image: repeating-radial-gradient(circle at 50% 160%, rgb(96 165 250 / 0.25) 0 6px, transparent 6px 22px), linear-gradient(160deg, #031a2e, #0e4a6b, #042f2e); }
+.banner-runes { background-image: repeating-linear-gradient(60deg, rgb(232 195 106 / 0.18) 0 1px, transparent 1px 22px), repeating-linear-gradient(-60deg, rgb(232 195 106 / 0.18) 0 1px, transparent 1px 22px), linear-gradient(120deg, #06251b, #14532d, #04130e); }
+.banner-royal { background-image: linear-gradient(110deg, #1e0b36 25%, #5b21b6 40%, #e8c36a 50%, #5b21b6 60%, #1e0b36 75%); }
+@keyframes drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.banner-sheen { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.12) 50%, transparent 65%); background-size: 250% 100%; animation: sheen 7s linear infinite; }
+.mote { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fde9b0; box-shadow: 0 0 8px 2px rgb(232 195 106 / 0.7); opacity: 0; animation: mote 6s ease-in-out infinite; }
+@keyframes mote { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 0.9; } 100% { transform: translateY(-70px); opacity: 0; } }
+
+/* ---------- Avatar frames ---------- */
+.frame { position: relative; display: inline-flex; flex-shrink: 0; border-radius: 9999px; padding: 3px; isolation: isolate; }
+.frame::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; background: var(--ring); box-shadow: 0 0 12px var(--glow, transparent); }
+.frame::after { position: absolute; top: -0.55em; left: 50%; translate: -50% 0; font-size: 0.85rem; line-height: 1; filter: drop-shadow(0 0 4px var(--glow, #000)); }
+.frame-bronze { --ring: linear-gradient(135deg, #f0b27a, #8c5a2b, #d99a62); }
+.frame-leaf { --ring: conic-gradient(#065f46, #6ee7b7, #065f46, #34d399, #065f46); --glow: rgb(52 211 153 / 0.6); }
+.frame-tide { --ring: conic-gradient(#1d4ed8, #bfdbfe, #2563eb, #1e3a8a, #1d4ed8); --glow: rgb(96 165 250 / 0.7); }
+.frame-flame { --ring: conic-gradient(#7c2d12, #f97316, #fde047, #dc2626, #7c2d12); --glow: rgb(249 115 22 / 0.8); }
+.frame-crown { --ring: conic-gradient(#8a6417, #fff3c4, #e8c36a, #8a6417, #fff3c4, #8a6417); --glow: rgb(232 195 106 / 0.85); }
+.frame-mythic { --ring: conic-gradient(#f472b6, #fbbf24, #34d399, #60a5fa, #c084fc, #f472b6); --glow: rgb(192 132 252 / 0.9); }
+.frame-champion { --ring: repeating-conic-gradient(#e8c36a 0 20deg, #166534 20deg 40deg); --glow: rgb(232 195 106 / 0.8); }
+.frame-frost { --ring: conic-gradient(#e0f2fe, #38bdf8, #fff, #7dd3fc, #e0f2fe); --glow: rgb(125 211 252 / 0.85); }
+.frame-bloom { --ring: conic-gradient(#f9a8d4, #86efac, #fbcfe8, #4ade80, #f9a8d4); --glow: rgb(249 168 212 / 0.8); }
+.frame-guardian { --ring: conic-gradient(#94a3b8, #f8fafc, #475569, #e2e8f0, #94a3b8); --glow: rgb(226 232 240 / 0.7); }
+.frame-founder { --ring: conic-gradient(#000, #e8c36a, #000, #34d399, #000, #e8c36a, #000); --glow: rgb(232 195 106 / 0.95); }
+/* Rare and better frames turn; only the ring moves, so it is cheap on phones. */
+.frame:is(.frame-tide, .frame-flame, .frame-crown, .frame-mythic, .frame-champion, .frame-frost, .frame-bloom, .frame-guardian, .frame-founder)::before { animation: spin 8s linear infinite; }
+.frame:is(.frame-flame, .frame-mythic)::before { animation-duration: 3.5s; }
+.frame-crown::after { content: "♛"; color: #fde68a; }
+.frame-champion::after { content: "★"; color: #fde68a; }
+.frame-frost::after { content: "❄"; color: #e0f2fe; }
+.frame-bloom::after { content: "✿"; color: #fbcfe8; }
+.frame-founder::after { content: "◆"; color: #fde68a; }
+
+/* ---------- Names and rarities ---------- */
+.name-gold { background: linear-gradient(100deg, #b8862f 20%, #fff3c4 40%, #e8c36a 60%, #b8862f 80%); background-size: 250% 100%; animation: sheen 4s linear infinite; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.name-star { color: #fff; text-shadow: 0 0 6px var(--accent, #34d399), 0 0 18px var(--accent, #34d399); }
+.name-spark { display: inline-block; margin-left: 0.25em; color: #fde68a; animation: twinkle 1.8s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.25; transform: scale(0.7) rotate(45deg); } }
+.rare-glow { box-shadow: 0 0 22px -6px var(--rarity); }
+.rare-shine { position: relative; overflow: hidden; }
+.rare-shine::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.14) 50%, transparent 60%); background-size: 280% 100%; animation: sheen 5s linear infinite; }
+.xp-fill { background: linear-gradient(90deg, var(--accent, #34d399), var(--second, #e8c36a)); box-shadow: 0 0 14px var(--accent, #34d399); animation: fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes fill { from { width: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }

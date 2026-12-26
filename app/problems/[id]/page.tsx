@@ -15,7 +15,7 @@ import { createClient, getUserId } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/constants";
 import { photoUrl } from "@/lib/photos";
 
-type Author = { username: string; is_owner: boolean; is_trusted: boolean; avatar_path: string | null } | null;
+type Author = { username: string; is_owner: boolean; is_trusted: boolean; avatar_path: string | null; frame: string | null } | null;
 type Detail = {
   id: string; author_id: string; title: string; description: string; category: string;
   image_path: string | null; created_at: string; profiles: Author;
@@ -33,10 +33,10 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   const [userId, found, replies] = await Promise.all([
     getUserId(),
     supabase.from("problems")
-      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username, is_owner, is_trusted, avatar_path)")
+      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username, is_owner, is_trusted, avatar_path, frame)")
       .eq("id", id).maybeSingle(),
     supabase.from("solutions")
-      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username, is_owner, is_trusted, avatar_path)")
+      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username, is_owner, is_trusted, avatar_path, frame)")
       .eq("problem_id", id)
       .order("accepted", { ascending: false }).order("votes", { ascending: false }).order("created_at"),
   ]);
@@ -67,7 +67,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
         <p className="chip"><Icon name={problem.category} className="size-3.5" />{problem.category}</p>
         <h1 className="mt-3 text-2xl font-black sm:text-4xl">{problem.title}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-muted">
-          <Avatar name={problem.profiles?.username} path={problem.profiles?.avatar_path} />
+          <Avatar name={problem.profiles?.username} path={problem.profiles?.avatar_path} frame={problem.profiles?.frame} />
           <Link href={`/u/${problem.profiles?.username}`} className="hover:text-brand">@{problem.profiles?.username}</Link>
           <OwnerBadge show={problem.profiles?.is_owner} />
           <TrustedBadge show={problem.profiles?.is_trusted} />
@@ -119,7 +119,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
           <div key={s.id} className={`card mt-4 break-words ${s.accepted ? "!border-brand/80 shadow-[0_0_28px_rgba(52,211,153,0.25)]" : ""}`}>
             {s.accepted && <p className="mb-2 text-sm font-semibold text-emerald-400">✓ Accepted solution</p>}
             <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
-              <Avatar name={s.profiles?.username} path={s.profiles?.avatar_path} />
+              <Avatar name={s.profiles?.username} path={s.profiles?.avatar_path} frame={s.profiles?.frame} />
               <Link href={`/u/${s.profiles?.username}`} className="hover:text-brand">@{s.profiles?.username}</Link>
               <OwnerBadge show={s.profiles?.is_owner} />
               <TrustedBadge show={s.profiles?.is_trusted} />

@@ -2,6 +2,7 @@ import Link from "next/link";
 import ActionButton from "@/components/ActionButton";
 import Avatar from "@/components/Avatar";
 import OwnerBadge from "@/components/OwnerBadge";
+import GrantFrame from "@/components/GrantFrame";
 import OwnerShell from "@/components/OwnerShell";
 import TrustedBadge from "@/components/TrustedBadge";
 import { setSuspended, setTrusted } from "@/app/actions/owner";
@@ -61,6 +62,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
               </ActionButton>
             )}
           </div>
+          <GrantFrame userId={u.id} />
         </div>
       ))}
       <div className="mt-6 flex justify-between">

@@ -6,7 +6,7 @@ import { CATEGORIES, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const count = (table: string) => supabase.from(table).select("*", { count: "exact", head: true });
+  const count = (table: string) => supabase.from(table).select("id", { count: "exact", head: true });
 
   const [userId, latest, solvers, problems, solutions, members] = await Promise.all([
     getUserId(),
