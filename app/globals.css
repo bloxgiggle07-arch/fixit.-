@@ -118,6 +118,9 @@ h1, h2 { font-family: var(--font-display); color: #f4dc9b; letter-spacing: 0.01e
 .frame-frost::after { content: "❄"; color: #e0f2fe; }
 .frame-bloom::after { content: "✿"; color: #fbcfe8; }
 .frame-founder::after { content: "◆"; color: #fde68a; }
+/* Picture ring for Trusted Helpers and the owner: drawn around the avatar instead of a CSS ring. */
+.frame-glitch::before { display: none; }
+.frame-glitch::after { content: ""; inset: -30%; translate: none; pointer-events: none; filter: none; background: url(/glitch-ring.gif) center / 100% 100% no-repeat; }
 
 /* ---------- Names and rarities ---------- */
 .name-gold { background: linear-gradient(100deg, #b8862f 20%, #fff3c4 40%, #e8c36a 60%, #b8862f 80%); background-size: 250% 100%; animation: sheen 4s linear infinite; -webkit-background-clip: text; background-clip: text; color: transparent; }
