@@ -59,7 +59,7 @@ export default function LookForm({ initial, items, owned, badges, user }: {
         <input type="color" name="accent" aria-label="Accent colour" value={accent} onChange={(e) => { setAccent(e.target.value); setCustom(true); }} className="mt-2 h-11 w-24 cursor-pointer rounded-lg bg-transparent" />
       </fieldset>
 
-      {(["card_frame", "frame", "decoration"] as const).map((kind) => (
+      {(["card_frame", "frame", "decoration"] as const).filter((kind) => kind !== "card_frame" || items.some((i) => i.kind === "card")).map((kind) => (
         <fieldset key={kind} className="card">
           <legend className="font-display px-2 font-bold text-gold">{kind === "card_frame" ? "Profile card frame" : kind === "frame" ? "Avatar frame" : "Name decoration"}</legend>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">

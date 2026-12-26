@@ -107,7 +107,7 @@ export default async function ProfilePage({ params, searchParams }: {
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/40"><div className="xp-fill h-full" style={{ width: `${percent}%` }} /></div>
             {mine && <Link href="/settings/appearance" className="btn-ghost mt-3 !py-2">Equip and showcase</Link>}
           </div>
-          {(["card", "frame", "decoration", "badge"] as const).map((kind) => (
+          {(["card", "frame", "decoration", "badge"] as const).filter((kind) => items.some((i) => i.kind === kind)).map((kind) => (
             <section key={kind}>
               <h2 className="mt-8 text-lg font-bold">{kind === "card" ? "Profile card frames" : kind === "frame" ? "Avatar frames" : kind === "decoration" ? "Name decorations" : "Badges"}</h2>
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

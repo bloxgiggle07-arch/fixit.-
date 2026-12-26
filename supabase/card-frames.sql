@@ -1,4 +1,4 @@
--- Profile card frames, starting with the Jade Dragon. Run once, after helper-ring.sql.
+-- A slot for profile card frames (none are included). Run once, after helper-ring.sql.
 
 alter table public.collectibles drop constraint collectibles_kind_check;
 alter table public.collectibles add constraint collectibles_kind_check check (kind in ('card','frame','decoration','badge'));
@@ -54,7 +54,3 @@ begin
   end if;
   perform public.log_admin(case when value then 'Granted a special frame' else 'Removed a special frame' end, target, title);
 end $$;
-
--- the owner receives new items automatically and can grant this one to others
-insert into public.collectibles (id, kind, name, rarity, rule, sort, description) values
-  ('dragon', 'card', 'Jade Dragon', 'mythic', 'grant', 0, 'A dragon around your profile card. Awarded by the FIXIT owner.');

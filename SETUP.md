@@ -77,5 +77,5 @@ Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying 
 2. No new environment variables. Existing members get XP, badges and frames for what they have already done.
 3. Then run `supabase/owner-unlock.sql` so the owner account has everything unlocked.
 4. Then run `supabase/helper-ring.sql` to add the Glitch Ring for Trusted Helpers and the owner.
-5. Then run `supabase/card-frames.sql` for profile card frames (Jade Dragon).
+5. Then run `supabase/card-frames.sql` to add the slot for profile card frames.
 6. Special frames (Guardian, Founder's Seal) are granted by the owner under Owner dashboard → Users.
