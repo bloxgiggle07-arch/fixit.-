@@ -79,4 +79,5 @@ Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying 
 4. Then run `supabase/helper-ring.sql` to add the Glitch Ring for Trusted Helpers and the owner.
 5. Then run `supabase/card-frames.sql` to add the slot for profile card frames.
 6. Then run `supabase/streaks-chests.sql` for Fix Streaks and Mystery chests.
-7. Special frames (Guardian, Founder's Seal) are granted by the owner under Owner dashboard → Users.
+7. Then run `supabase/bonsai.sql` for the Bonsai decoration (level 10).
+8. Special frames (Guardian, Founder's Seal) are granted by the owner under Owner dashboard → Users.

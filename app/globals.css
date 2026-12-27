@@ -132,6 +132,9 @@ h1, h2 { font-family: var(--font-display); color: #f4dc9b; letter-spacing: 0.01e
 .frame-glitch::before { display: none; }
 .frame-glitch::after { content: ""; inset: -30%; translate: none; pointer-events: none; filter: none; background: url(/glitch-ring.gif) center / 100% 100% no-repeat; }
 
+.frame-bonsai::before { display: none; }
+.frame-bonsai::after { content: ""; inset: -28%; translate: 0 -5%; pointer-events: none; filter: none; background: url(/bonsai-ring.png) center / 100% 100% no-repeat; }
+
 /* ---------- Profile card frames ---------- */
 /* Sized for 168x327 art with the card's opening at x 8-160, y 40-299. */
 .card-frame { position: absolute; inset: 0 -5.263%; z-index: 5; display: flex; flex-direction: column; pointer-events: none; }
