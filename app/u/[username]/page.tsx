@@ -6,6 +6,7 @@ import Banner from "@/components/Banner";
 import CardFrame from "@/components/CardFrame";
 import CollectibleCard from "@/components/CollectibleCard";
 import DecoratedName from "@/components/DecoratedName";
+import Flame from "@/components/Flame";
 import FollowButton from "@/components/FollowButton";
 import Icon from "@/components/Icon";
 import MemberRow, { type Member } from "@/components/MemberRow";
@@ -16,6 +17,7 @@ import UserSafety from "@/components/UserSafety";
 import XpBar from "@/components/XpBar";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { formatDate, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
+import { chestsLeft } from "@/lib/streak";
 import { badgesFor } from "@/lib/badges";
 import { COLLECTIBLE_FIELDS, levelTitle, themeStyle, type Collectible } from "@/lib/cosmetics";
 
@@ -36,7 +38,7 @@ export default async function ProfilePage({ params, searchParams }: {
 
   const supabase = await createClient();
   const { data: user, error } = await supabase.from("profiles")
-    .select("id, username, reputation, created_at, is_owner, is_trusted, bio, avatar_path, banner_path, banner_preset, banner_x, banner_y, banner_zoom, banner_effects, theme, custom_accent, frame, card_frame, decoration, favourites, xp, level")
+    .select("id, username, reputation, created_at, is_owner, is_trusted, bio, avatar_path, banner_path, banner_preset, banner_x, banner_y, banner_zoom, banner_effects, theme, custom_accent, frame, card_frame, decoration, favourites, xp, level, streak, streak_day, best_streak, chests_opened")
     .eq("username", username).maybeSingle();
   if (error) throw new Error("Could not load this profile.");
   if (!user) notFound();
@@ -238,7 +240,7 @@ export default async function ProfilePage({ params, searchParams }: {
             </div>
             <h1 className="break-words !font-sans text-2xl font-extrabold sm:text-4xl">
               <DecoratedName name={user.username} decoration={user.decoration} />
-              <OwnerBadge show={user.is_owner} /><TrustedBadge show={user.is_trusted} />
+              <Flame user={user} /><OwnerBadge show={user.is_owner} /><TrustedBadge show={user.is_trusted} />
             </h1>
             <p className="chip mt-2">Lv {user.level} · {levelTitle(user.level)}</p>
             {user.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap break-words">{user.bio}</p>}
@@ -253,6 +255,7 @@ export default async function ProfilePage({ params, searchParams }: {
                   <Link href="/settings" className="btn-ghost !py-2">Edit profile</Link>
                   <Link href="/settings/appearance" className="btn-primary !py-2">Customise</Link>
                   <Link href="/settings/privacy" className="btn-ghost !py-2">Privacy</Link>
+                <Link href="/chest" className="btn-ghost !py-2">🎁 Chest{chestsLeft(user) > 0 && items.some((i) => i.rule === "chest" && !unlocked.has(i.id)) && ` (${chestsLeft(user)})`}</Link>
                 </>
               )}
               {viewer && !mine && (

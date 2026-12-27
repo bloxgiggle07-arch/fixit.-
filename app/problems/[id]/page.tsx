@@ -1,3 +1,4 @@
+import Flame from "@/components/Flame";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActionButton from "@/components/ActionButton";
@@ -15,7 +16,7 @@ import { createClient, getUserId } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/constants";
 import { photoUrl } from "@/lib/photos";
 
-type Author = { username: string; is_owner: boolean; is_trusted: boolean; avatar_path: string | null; frame: string | null } | null;
+type Author = { username: string; is_owner: boolean; is_trusted: boolean; avatar_path: string | null; frame: string | null; streak: number; streak_day: string | null } | null;
 type Detail = {
   id: string; author_id: string; title: string; description: string; category: string;
   image_path: string | null; created_at: string; profiles: Author;
@@ -33,10 +34,10 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   const [userId, found, replies] = await Promise.all([
     getUserId(),
     supabase.from("problems")
-      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username, is_owner, is_trusted, avatar_path, frame)")
+      .select("id, author_id, title, description, category, image_path, created_at, profiles!problems_author_id_fkey(username, is_owner, is_trusted, avatar_path, frame, streak, streak_day)")
       .eq("id", id).maybeSingle(),
     supabase.from("solutions")
-      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username, is_owner, is_trusted, avatar_path, frame)")
+      .select("id, author_id, body, votes, accepted, created_at, profiles!solutions_author_id_fkey(username, is_owner, is_trusted, avatar_path, frame, streak, streak_day)")
       .eq("problem_id", id)
       .order("accepted", { ascending: false }).order("votes", { ascending: false }).order("created_at"),
   ]);
@@ -71,6 +72,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
           <Link href={`/u/${problem.profiles?.username}`} className="hover:text-brand">@{problem.profiles?.username}</Link>
           <OwnerBadge show={problem.profiles?.is_owner} />
           <TrustedBadge show={problem.profiles?.is_trusted} />
+          <Flame user={problem.profiles} />
           <span>· {formatDate(problem.created_at)}</span>
         </p>
         <p className="mt-6 whitespace-pre-wrap leading-relaxed"><RichText text={problem.description} /></p>
@@ -123,6 +125,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
               <Link href={`/u/${s.profiles?.username}`} className="hover:text-brand">@{s.profiles?.username}</Link>
               <OwnerBadge show={s.profiles?.is_owner} />
               <TrustedBadge show={s.profiles?.is_trusted} />
+              <Flame user={s.profiles} />
               <span>· {formatDate(s.created_at)}</span>
             </p>
             <p className="mt-3 whitespace-pre-wrap"><RichText text={s.body} /></p>

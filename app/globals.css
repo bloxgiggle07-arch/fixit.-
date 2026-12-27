@@ -110,6 +110,16 @@ h1, h2 { font-family: var(--font-display); color: #f4dc9b; letter-spacing: 0.01e
 .frame-bloom { --ring: conic-gradient(#f9a8d4, #86efac, #fbcfe8, #4ade80, #f9a8d4); --glow: rgb(249 168 212 / 0.8); }
 .frame-guardian { --ring: conic-gradient(#94a3b8, #f8fafc, #475569, #e2e8f0, #94a3b8); --glow: rgb(226 232 240 / 0.7); }
 .frame-founder { --ring: conic-gradient(#000, #e8c36a, #000, #34d399, #000, #e8c36a, #000); --glow: rgb(232 195 106 / 0.95); }
+.frame-mint { --ring: conic-gradient(#a7f3d0, #10b981, #ecfdf5, #10b981, #a7f3d0); --glow: rgb(167 243 208 / 0.5); }
+.frame-neon { --ring: conic-gradient(#22d3ee, #111827, #e879f9, #111827, #22d3ee); --glow: rgb(34 211 238 / 0.85); }
+.frame-sakura { --ring: conic-gradient(#fbcfe8, #db2777, #fff1f2, #f472b6, #fbcfe8); --glow: rgb(244 114 182 / 0.8); }
+.frame-galaxy { --ring: conic-gradient(#0f0a2e, #7c3aed, #22d3ee, #0f0a2e, #c026d3, #0f0a2e); --glow: rgb(124 58 237 / 0.95); }
+.frame-phoenix { --ring: conic-gradient(#fff7ae, #f97316, #b91c1c, #fbbf24, #fff7ae); --glow: rgb(251 146 60 / 1); }
+.frame:is(.frame-neon, .frame-sakura, .frame-galaxy, .frame-phoenix)::before { animation: spin 6s linear infinite; }
+.frame:is(.frame-phoenix)::before { animation-duration: 2.5s; }
+.frame-sakura::after { content: "🌸"; }
+.frame-galaxy::after { content: "✦"; color: #e9d5ff; }
+.frame-phoenix::after { content: "🔥"; }
 /* Rare and better frames turn; only the ring moves, so it is cheap on phones. */
 .frame:is(.frame-tide, .frame-flame, .frame-crown, .frame-mythic, .frame-champion, .frame-frost, .frame-bloom, .frame-guardian, .frame-founder)::before { animation: spin 8s linear infinite; }
 .frame:is(.frame-flame, .frame-mythic)::before { animation-duration: 3.5s; }
@@ -135,6 +145,13 @@ h1, h2 { font-family: var(--font-display); color: #f4dc9b; letter-spacing: 0.01e
 .name-star { color: #fff; text-shadow: 0 0 6px var(--accent, #34d399), 0 0 18px var(--accent, #34d399); }
 .name-spark { display: inline-block; margin-left: 0.25em; color: #fde68a; animation: twinkle 1.8s ease-in-out infinite; }
 @keyframes twinkle { 50% { opacity: 0.25; transform: scale(0.7) rotate(45deg); } }
+.name-neon { color: #ecfeff; text-shadow: 0 0 4px #22d3ee, 0 0 14px #e879f9; }
+.name-rainbow { background: linear-gradient(90deg, #f87171, #fbbf24, #34d399, #60a5fa, #c084fc, #f87171); background-size: 200% 100%; animation: sheen 4s linear infinite; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.flame { display: inline-block; animation: flicker 1.2s ease-in-out infinite; }
+@keyframes flicker { 50% { transform: scale(1.2) rotate(-4deg); } }
+.chest-bob { animation: flicker 2s ease-in-out infinite; }
+.chest-shake { animation: shake 0.25s linear infinite; }
+@keyframes shake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 .rare-glow { box-shadow: 0 0 22px -6px var(--rarity); }
 .rare-shine { position: relative; overflow: hidden; }
 .rare-shine::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.14) 50%, transparent 60%); background-size: 280% 100%; animation: sheen 5s linear infinite; }
