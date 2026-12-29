@@ -10,15 +10,16 @@ export default function BottomNav({ username }: { username?: string }) {
     { href: "/", label: "Home", icon: "home" },
     { href: "/problems", label: "Explore", icon: "compass" },
     { href: "/problems/new", label: "Post", icon: "plus" },
+    { href: "/servers", label: "Servers", icon: "people" },
     { href: username ? "/messages" : "/leaderboard", label: username ? "Chat" : "Ranks", icon: username ? "chat" : "trophy" },
     { href: username ? `/u/${username}` : "/login", label: username ? "Me" : "Log in", icon: "user" },
   ];
 
   return (
     <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-20 border-t border-gold/20 bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {items.map((item) => {
-          const active = path === item.href;
+          const active = item.href === "/servers" ? path.startsWith("/s/") || path.startsWith("/servers") : path === item.href;
           const post = item.icon === "plus";
           return (
             <li key={item.label}>

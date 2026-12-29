@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Avatar from "@/components/Avatar";
 import Chat, { type Message } from "@/components/Chat";
+import { DM_FIELDS } from "@/lib/dm";
 import TrustedBadge from "@/components/TrustedBadge";
 import UserSafety from "@/components/UserSafety";
 import { createClient, getUserId } from "@/lib/supabase/server";
@@ -19,7 +20,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ u
   if (!other || other.id === userId) notFound();
   // other.id comes from the database and userId from the verified session, so this filter is safe.
   const [history, allowed, block] = await Promise.all([
-    supabase.from("messages").select("id, sender_id, recipient_id, body, created_at")
+    supabase.from("messages").select(DM_FIELDS)
       .or(`and(sender_id.eq.${userId},recipient_id.eq.${other.id}),and(sender_id.eq.${other.id},recipient_id.eq.${userId})`)
       .order("created_at", { ascending: false }).limit(100),
     supabase.rpc("can_message", { other: other.id }),

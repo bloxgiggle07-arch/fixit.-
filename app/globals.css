@@ -161,3 +161,6 @@ h1, h2 { font-family: var(--font-display); color: #f4dc9b; letter-spacing: 0.01e
 .xp-fill { background: linear-gradient(90deg, var(--accent, #34d399), var(--second, #e8c36a)); box-shadow: 0 0 14px var(--accent, #34d399); animation: fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 @keyframes fill { from { width: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* The community chat fills the screen, so the page footer is not shown with it. */
+body:has(.server-app) footer { display: none; }

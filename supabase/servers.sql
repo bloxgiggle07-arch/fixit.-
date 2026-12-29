@@ -306,6 +306,27 @@ alter table public.notifications add constraint notifications_type_check check (
   ('reply','vote','accepted','mention','follow','follow_request','follow_accepted','level_up','reward',
    'server_mention','announcement','event_reminder','join_approved'));
 
+-- The inbox shows a label for files and deleted messages.
+create or replace function public.inbox()
+returns table (other_id uuid, username text, avatar_path text, body text, sent_by_me boolean, created_at timestamptz, unread bigint)
+language plpgsql security invoker set search_path = '' stable as $$
+#variable_conflict use_column
+begin
+  return query
+  with mine as (
+    select case when m.sender_id = auth.uid() then m.recipient_id else m.sender_id end as other_id,
+      case when (to_jsonb(m)->>'deleted_at') is not null then 'Message deleted' when m.body = '' then '📎 File' else m.body end as body,
+      m.sender_id = auth.uid() as sent_by_me, m.created_at, (m.recipient_id = auth.uid() and m.read_at is null) as is_unread
+    from public.messages m where auth.uid() in (m.sender_id, m.recipient_id)
+  ), latest as (
+    select distinct on (other_id) other_id, body, sent_by_me, created_at from mine order by other_id, created_at desc
+  )
+  select l.other_id, p.username, p.avatar_path, l.body, l.sent_by_me, l.created_at,
+    (select count(*) from mine x where x.other_id = l.other_id and x.is_unread)
+  from latest l join public.profiles p on p.id = l.other_id
+  order by l.created_at desc limit 100;
+end $$;
+
 -- ===== Who may do what ==================================================
 create function fx.role_bits(s uuid, u uuid) returns int
 language sql security definer set search_path = '' stable as $$
@@ -1394,6 +1415,21 @@ create policy "open dm file" on storage.objects for select to authenticated usin
   bucket_id = 'dm-files' and (select auth.uid())::text in ((storage.foldername(name))[1], (storage.foldername(name))[2]));
 create policy "remove own dm file" on storage.objects for delete to authenticated using (
   bucket_id = 'dm-files' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- A report still carries the original text of a message its sender has since edited or deleted.
+create or replace function public.report_user(target uuid, why text, share boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or target = auth.uid() or not public.is_active() then raise exception 'not allowed'; end if;
+  if (select count(*) from public.user_reports where reporter_id = auth.uid() and created_at > now() - interval '1 day') >= 10 then
+    raise exception 'daily limit reached';
+  end if;
+  insert into public.user_reports (reporter_id, reported_id, reason, evidence)
+  values (auth.uid(), target, trim(why), case when share then coalesce((
+    select jsonb_agg(jsonb_build_object('body', coalesce((select h.body from public.dm_history h where h.message_id = m.id order by h.id limit 1), m.body), 'at', m.created_at) order by m.created_at)
+    from (select id, body, created_at from public.messages
+          where sender_id = target and recipient_id = auth.uid() order by created_at desc limit 10) m), '[]') else '[]' end);
+end $$;
 
 -- Anyone signed out gets nothing from the community functions.
 do $$ declare f record; begin

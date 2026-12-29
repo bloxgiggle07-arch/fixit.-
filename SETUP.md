@@ -81,3 +81,10 @@ Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying 
 6. Then run `supabase/streaks-chests.sql` for Fix Streaks and Mystery chests.
 7. Then run `supabase/bonsai.sql` for the Bonsai decoration (level 10).
 8. Special frames (Guardian, Founder's Seal) are granted by the owner under Owner dashboard → Users.
+
+## Community servers (channels, voice, roles, moderation)
+
+1. Run `supabase/servers.sql` once in the Supabase SQL editor (after `bonsai.sql`) **before** deploying this version. It creates the tables, security rules and the `server-assets`, `server-files` and `dm-files` storage buckets.
+2. No new environment variables are required. Event reminders use `pg_cron`, which the script schedules itself.
+3. **Voice** is real browser-to-browser audio (WebRTC, up to 10 people per channel) using public STUN servers. Some mobile and office networks block direct connections; for those, add a TURN relay from a provider and set `NEXT_PUBLIC_TURN_URL`, `NEXT_PUBLIC_TURN_USERNAME` and `NEXT_PUBLIC_TURN_CREDENTIAL` in Vercel. These values are visible to browsers, so use a restricted or short-lived credential.
+4. "Speak in voice" is enforced by listeners' apps (they do not play a member without the permission). "Connect to voice" is enforced by the database.
