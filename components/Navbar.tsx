@@ -32,7 +32,6 @@ export default async function Navbar() {
   const links = (
     <>
       <Link href="/problems" className="nav-link">Problems</Link>
-      <Link href="/servers" className="nav-link">Communities</Link>
       <Link href="/weekly" className="nav-link">Weekly</Link>
       <Link href="/activity" className="nav-link">Activity</Link>
       <Link href="/helpers" className="nav-link">Helpers</Link>

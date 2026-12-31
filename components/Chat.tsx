@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { checkFile, EMOJI, friendly, upload, type Attachment } from "@/lib/community";
+import { checkFile, DM_FIELDS, EMOJI, friendly, upload, type Attachment } from "@/lib/dm";
 import { formatTime } from "@/lib/time";
-import { DM_FIELDS } from "@/lib/dm";
-import { Files } from "./community/ui";
+import Files from "./DmFiles";
 import Icon from "./Icon";
 
 export type Message = {

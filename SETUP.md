@@ -88,3 +88,5 @@ Run `supabase/premium.sql` once in the Supabase SQL editor **before** deploying 
 2. No new environment variables are required. Event reminders use `pg_cron`, which the script schedules itself.
 3. **Voice** is real browser-to-browser audio (WebRTC, up to 10 people per channel) using public STUN servers. Some mobile and office networks block direct connections; for those, add a TURN relay from a provider and set `NEXT_PUBLIC_TURN_URL`, `NEXT_PUBLIC_TURN_USERNAME` and `NEXT_PUBLIC_TURN_CREDENTIAL` in Vercel. These values are visible to browsers, so use a restricted or short-lived credential.
 4. "Speak in voice" is enforced by listeners' apps (they do not play a member without the permission). "Connect to voice" is enforced by the database.
+
+The community server pages were removed on 2026-12-31. The database tables from `servers.sql` are still in place but unused.

@@ -17,10 +17,6 @@ const text = {
   follow_accepted: "accepted your follow request",
   level_up: "You reached level",
   reward: "You unlocked",
-  server_mention: "mentioned you in",
-  announcement: "posted an announcement in",
-  event_reminder: "Starting soon:",
-  join_approved: "approved your request to join",
 };
 
 type Note = {
@@ -54,7 +50,7 @@ export default async function NotificationsPage() {
               <button className={`card card-hover flex w-full cursor-pointer items-center gap-3 !p-4 text-left ${n.read_at ? "opacity-70" : "!border-brand/70"}`}>
                 <Avatar name={n.actor?.username} path={n.actor?.avatar_path} className="size-10" />
                 <span className="min-w-0 flex-1 break-words text-sm">
-                  {!["level_up", "reward", "event_reminder"].includes(n.type) && <b className="text-gold">@{n.actor?.username} </b>}
+                  {n.type !== "level_up" && n.type !== "reward" && <b className="text-gold">@{n.actor?.username} </b>}
                   {text[n.type]} <b>{n.detail || n.problems?.title}</b>
                   <span className="block text-xs text-muted">{formatDate(n.created_at)}</span>
                 </span>
