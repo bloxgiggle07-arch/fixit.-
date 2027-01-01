@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import ActivityList, { ACTIVITY_FIELDS, type Activity } from "@/components/ActivityList";
 import Icon from "@/components/Icon";
@@ -42,7 +43,7 @@ export default async function OwnerPage() {
         <Link href="/activity" className="link">See all</Link>
       </div>
       <div className="mt-4">
-        {activity.data?.length ? <ActivityList items={activity.data as unknown as Activity[]} /> : <p className="card text-muted">Nothing yet.</p>}
+        {activity.data?.length ? <ActivityList items={activity.data as unknown as Activity[]} /> : <Empty kind="fix">Nothing yet.</Empty>}
       </div>
     </OwnerShell>
   );

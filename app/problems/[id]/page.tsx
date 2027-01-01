@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Flame from "@/components/Flame";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -116,7 +117,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
       </div>
 
       <h2 className="section-title mt-12">Solutions ({solutions.length})</h2>
-      {solutions.length === 0 && <p className="empty mt-4">No solutions yet. Can you help?</p>}
+      {solutions.length === 0 && <Empty kind="chat" className="mt-4">No solutions yet. Can you help?</Empty>}
       {solutions.map((s) => {
         const mine = userId === s.author_id;
         const hasVoted = voted.has(s.id);

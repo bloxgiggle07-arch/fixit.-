@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActionButton from "./ActionButton";
@@ -37,14 +38,14 @@ export default async function FollowPage({ username, kind, q, page }: {
         ))}
       </nav>
       {!visible ? (
-        <p className="card mt-6 text-muted">This list is private.</p>
+        <Empty kind="lock" className="mt-6">This list is private.</Empty>
       ) : (
         <>
           <form action={`/u/${username}/${kind}`} className="mt-5 flex gap-2">
             <input name="q" defaultValue={search} aria-label="Search this list" placeholder="Search usernames" className="field" />
             <button className="btn-primary">Search</button>
           </form>
-          {members.length === 0 && <p className="card mt-5 text-muted">{search ? "No matches." : "Nobody here yet."}</p>}
+          {members.length === 0 && <Empty kind="search" className="mt-5">{search ? "No matches." : "Nobody here yet."}</Empty>}
           <div className="mt-4 space-y-3">
             {members.slice(0, 20).map((m) => (
               <MemberRow key={m.id} member={m}>

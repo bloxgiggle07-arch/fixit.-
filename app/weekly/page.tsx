@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import Countdown from "@/components/Countdown";
@@ -49,7 +50,7 @@ export default async function WeeklyPage() {
 
       <h2 className="section-title mt-10">Top helpers this week</h2>
       {rows.length === 0 ? (
-        <p className="empty mt-4">No points yet this week. Answer a problem and get there first.</p>
+        <Empty kind="trophy" className="mt-4">No points yet this week. Answer a problem and get there first.</Empty>
       ) : (
         <ol className="card mt-4 divide-y divide-line !py-2">
           {rows.slice(0, 20).map((r, i) => (
@@ -77,7 +78,7 @@ export default async function WeeklyPage() {
       </div>
 
       <h2 className="section-title mt-10">Past results</h2>
-      {weeks.size === 0 && <p className="mt-3 text-muted">The first winners appear when this week ends.</p>}
+      {weeks.size === 0 && <Empty kind="trophy" className="mt-3">The first winners appear when this week ends.</Empty>}
       {[...weeks].map(([start, winners]) => (
         <div key={start} className="card mt-4 !p-4">
           <p className="font-bold">Week of {formatDate(start)}</p>

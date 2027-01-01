@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import ActivityList, { ACTIVITY_FIELDS, type Activity } from "@/components/ActivityList";
 import LiveRefresh from "@/components/LiveRefresh";
@@ -33,7 +34,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
         ))}
       </nav>
       <div className="mt-5">
-        {items.length === 0 ? <p className="card text-muted">Nothing here yet.</p> : <ActivityList items={items.slice(0, PAGE_SIZE)} />}
+        {items.length === 0 ? <Empty kind="fix">Nothing here yet.</Empty> : <ActivityList items={items.slice(0, PAGE_SIZE)} />}
       </div>
       <div className="mt-8 flex justify-between">
         {page > 1 ? <Link href={href(type, page - 1)} className="btn-ghost">← Newer</Link> : <span />}

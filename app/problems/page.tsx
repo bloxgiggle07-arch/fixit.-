@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import ProblemCard from "@/components/ProblemCard";
 import { createClient } from "@/lib/supabase/server";
@@ -48,13 +49,13 @@ export default async function ProblemsPage({ searchParams }: {
       {error ? (
         <p className="card mt-8 text-red-400">Could not load problems. Please try again.</p>
       ) : rows.length === 0 ? (
-        <div className="empty mt-8">
+        <Empty kind="search" className="mt-8">
           <p>Nothing found.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Link href="/problems" className="btn-ghost">Show all</Link>
             <Link href="/problems/new" className="btn-primary">Post a problem</Link>
           </div>
-        </div>
+        </Empty>
       ) : (
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {rows.slice(0, PAGE_SIZE).map((p) => <ProblemCard key={p.id} problem={p} />)}

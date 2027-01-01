@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import ActionButton from "@/components/ActionButton";
 import OwnerShell from "@/components/OwnerShell";
@@ -36,7 +37,7 @@ export default async function ReportsPage() {
   return (
     <OwnerShell title="Reports">
       <h2 className="mt-6 text-lg font-bold">Reported problems</h2>
-      {grouped.size === 0 && <p className="card mt-3 text-muted">Nothing has been reported.</p>}
+      {grouped.size === 0 && <Empty kind="fix" className="mt-3">Nothing has been reported.</Empty>}
       {[...grouped].map(([id, report]) => (
         <div key={id} className="card mt-3 break-words">
           <Link href={`/problems/${id}`} className="font-bold hover:text-brand">{report.title}</Link>
@@ -49,7 +50,7 @@ export default async function ReportsPage() {
       ))}
 
       <h2 className="mt-10 text-lg font-bold">Reported members</h2>
-      {people.length === 0 && <p className="card mt-3 text-muted">No open member reports.</p>}
+      {people.length === 0 && <Empty kind="fix" className="mt-3">No open member reports.</Empty>}
       {people.map((r) => (
         <div key={r.id} className="card mt-3 break-words">
           <p><Link href={`/u/${r.reported?.username}`} className="font-bold text-gold">@{r.reported?.username}</Link>

@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActivityList, { ACTIVITY_FIELDS, type Activity } from "@/components/ActivityList";
@@ -84,14 +85,14 @@ export default async function ProfilePage({ params, searchParams }: {
     const { data } = await supabase.from("problems").select(PROBLEM_FIELDS).eq("author_id", user.id)
       .order("created_at", { ascending: false }).limit(30);
     const problems = (data ?? []) as unknown as Problem[];
-    body = problems.length === 0 ? <p className="empty mt-4">No problems posted yet.</p> : (
+    body = problems.length === 0 ? <Empty kind="fix" className="mt-4">No problems posted yet.</Empty> : (
       <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard key={p.id} problem={p} />)}</div>
     );
   } else if (tab === "solutions") {
     const { data } = await supabase.from("solutions").select("id, body, votes, accepted, problem_id, problems(title)")
       .eq("author_id", user.id).order("created_at", { ascending: false }).limit(30);
     const answers = (data ?? []) as unknown as Answer[];
-    body = answers.length === 0 ? <p className="empty mt-4">No solutions yet.</p> : answers.map((a) => (
+    body = answers.length === 0 ? <Empty kind="chat" className="mt-4">No solutions yet.</Empty> : answers.map((a) => (
       <Link key={a.id} href={`/problems/${a.problem_id}`} className="card card-hover mt-4 block break-words">
         <h3 className="font-bold">{a.problems?.title}</h3>
         <p className="mt-2 line-clamp-2 text-sm text-muted">{a.body}</p>
@@ -100,7 +101,7 @@ export default async function ProfilePage({ params, searchParams }: {
     ));
   } else if (tab === "achievements" || tab === "collectibles") {
     if (!access.see_achievements) {
-      body = <p className="empty mt-4">@{user.username} keeps this private.</p>;
+      body = <Empty kind="lock" className="mt-4">@{user.username} keeps this private.</Empty>;
     } else if (tab === "collectibles") {
       body = (
         <>
@@ -208,9 +209,9 @@ export default async function ProfilePage({ params, searchParams }: {
         )}
         <h2 className="mt-8 text-lg font-semibold">Recent activity</h2>
         <div className="mt-3">
-          {!access.see_activity ? <p className="card text-muted">Activity is private.</p>
+          {!access.see_activity ? <Empty kind="lock">Activity is private.</Empty>
             : feed?.data?.length ? <ActivityList items={feed.data as unknown as Activity[]} />
-            : <p className="card text-muted">Nothing yet.</p>}
+            : <Empty>Nothing yet.</Empty>}
         </div>
         {mine && (suggested?.data as Member[] | undefined)?.length ? (
           <section>

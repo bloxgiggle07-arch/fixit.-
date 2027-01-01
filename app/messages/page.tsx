@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Avatar from "@/components/Avatar";
@@ -28,7 +29,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <input name="to" required aria-label="Username" placeholder="Start a chat: type a username" className="field" />
         <button className="btn-primary">Open</button>
       </form>
-      {rows.length === 0 && <p className="empty mt-6">No conversations yet. Open a member&apos;s profile and tap Message.</p>}
+      {rows.length === 0 && <Empty kind="chat" className="mt-6">No conversations yet. Open a member&apos;s profile and tap Message.</Empty>}
       <ul className="mt-6 space-y-2">
         {rows.map((c) => (
           <li key={c.other_id}>

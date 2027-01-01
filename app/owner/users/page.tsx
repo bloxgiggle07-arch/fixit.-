@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import ActionButton from "@/components/ActionButton";
 import Avatar from "@/components/Avatar";
@@ -37,7 +38,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         <input name="q" defaultValue={q} placeholder="Search usernames" aria-label="Search usernames" className="field" />
         <button className="btn-primary">Search</button>
       </form>
-      {data.length === 0 && <p className="card mt-5 text-muted">No members found.</p>}
+      {data.length === 0 && <Empty kind="search" className="mt-5">No members found.</Empty>}
       {data.slice(0, PAGE_SIZE).map((u) => (
         <div key={u.id} data-member={u.username} className="card mt-3 !p-4">
           <div className="flex items-center gap-3">

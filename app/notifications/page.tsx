@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import { redirect } from "next/navigation";
 import ActionButton from "@/components/ActionButton";
 import Avatar from "@/components/Avatar";
@@ -47,7 +48,7 @@ export default async function NotificationsPage() {
         {notes.some((n) => !n.read_at) && <ActionButton action={markAllRead}>Mark all read</ActionButton>}
       </div>
       {notes.length === 0 && (
-        <p className="empty mt-8">Nothing yet. Replies, upvotes, accepted answers, @mentions, followers and rewards appear here.</p>
+        <Empty kind="bell" className="mt-8">Nothing yet. Replies, upvotes, accepted answers, @mentions, followers and rewards appear here.</Empty>
       )}
       <ul className="mt-6 space-y-3">
         {notes.map((n) => (

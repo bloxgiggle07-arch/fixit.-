@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import OwnerShell from "@/components/OwnerShell";
 import { requireOwner } from "@/lib/owner";
@@ -19,7 +20,7 @@ export default async function LogsPage({ searchParams }: { searchParams: Promise
 
   return (
     <OwnerShell title="Activity log">
-      {logs.length === 0 && <p className="card mt-5 text-muted">No owner actions yet.</p>}
+      {logs.length === 0 && <Empty kind="fix" className="mt-5">No owner actions yet.</Empty>}
       <ul className="mt-5 space-y-2">
         {logs.slice(0, PAGE_SIZE).map((l) => (
           <li key={l.id} className="card !p-4 text-sm">

@@ -85,6 +85,20 @@ summary::-webkit-details-marker { display: none; }
 .confirm[open] { animation: rise 0.28s var(--ease-smooth); }
 .confirm::backdrop { background: rgb(3 10 7 / 0.72); backdrop-filter: blur(4px); }
 
+/* ---------- Homepage drawing: one 8s story. The resting state (no animation) is "solved". ---------- */
+.fx-seam { position: absolute; left: 0; top: 1.25rem; bottom: 1.25rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-gold); box-shadow: 0 0 14px rgb(201 166 70 / 0.8); animation: fx-seam 8s var(--ease-smooth) infinite; }
+.fx-card { border-color: rgb(201 166 70 / 0.5); animation: fx-card 8s var(--ease-smooth) infinite; }
+.fx-open { opacity: 0; animation: fx-open 8s var(--ease-smooth) infinite; }
+.fx-done { animation: fx-done 8s var(--ease-smooth) infinite; }
+.fx-answer { animation: fx-answer 8s var(--ease-smooth) infinite; }
+.fx-tick { animation: fx-tick 8s var(--ease-smooth) infinite; }
+@keyframes fx-seam { 0%, 45% { background: #34d399; box-shadow: 0 0 14px rgb(52 211 153 / 0.8); } 55%, 94% { background: #c9a646; box-shadow: 0 0 14px rgb(201 166 70 / 0.8); } 100% { background: #34d399; } }
+@keyframes fx-card { 0%, 45% { border-color: #1c3025; } 55%, 94% { border-color: rgb(201 166 70 / 0.5); } 100% { border-color: #1c3025; } }
+@keyframes fx-open { 0%, 45% { opacity: 1; } 52%, 94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes fx-done { 0%, 48% { opacity: 0; transform: scale(0.8); } 57%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes fx-answer { 0%, 12% { opacity: 0; transform: translateY(18px); } 24%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(18px); } }
+@keyframes fx-tick { 0%, 38% { opacity: 0; transform: scale(0); } 46% { opacity: 1; transform: scale(1.25); } 52%, 100% { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
@@ -98,15 +112,14 @@ summary::-webkit-details-marker { display: none; }
 .themed .chip { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--second); }
 
 /* ---------- Banners ---------- */
-.banner-default, .banner-aurora, .banner-embers, .banner-starfield, .banner-waves, .banner-runes, .banner-royal { background-size: 250% 250%; animation: drift 14s ease-in-out infinite alternate; }
-.banner-default { background-image: radial-gradient(ellipse at 20% 110%, color-mix(in srgb, var(--accent, #34d399) 60%, transparent), transparent 60%), linear-gradient(120deg, #04130e, var(--base, #0f3b2c), #04130e); }
-.banner-aurora { background-image: linear-gradient(115deg, #04211c, #0f766e, #4c1d95, #065f46, #04211c); }
-.banner-embers { background-image: radial-gradient(circle at 30% 90%, #f97316 0, transparent 35%), radial-gradient(circle at 75% 80%, #dc2626 0, transparent 30%), linear-gradient(180deg, #170606, #3b0d0d); }
-.banner-starfield { background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 20%, #fde68a, transparent), radial-gradient(1px 1px at 45% 80%, #bfdbfe, transparent), linear-gradient(135deg, #020617, #172554, #020617); }
-.banner-waves { background-image: repeating-radial-gradient(circle at 50% 160%, rgb(96 165 250 / 0.25) 0 6px, transparent 6px 22px), linear-gradient(160deg, #031a2e, #0e4a6b, #042f2e); }
-.banner-runes { background-image: repeating-linear-gradient(60deg, rgb(232 195 106 / 0.18) 0 1px, transparent 1px 22px), repeating-linear-gradient(-60deg, rgb(232 195 106 / 0.18) 0 1px, transparent 1px 22px), linear-gradient(120deg, #06251b, #14532d, #04130e); }
-.banner-royal { background-image: linear-gradient(110deg, #1e0b36 25%, #5b21b6 40%, #e8c36a 50%, #5b21b6 60%, #1e0b36 75%); }
-@keyframes drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.banner-default { background: linear-gradient(160deg, #04100c, var(--base, #0f3b2c)); }
+.banner-default::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, var(--accent, #34d399), var(--second, #c9a646)); mask: url(/banners/default.svg) center / cover no-repeat; -webkit-mask: url(/banners/default.svg) center / cover no-repeat; opacity: 0.75; }
+.banner-aurora { background: #0b3b39 url(/banners/aurora.svg) center / cover no-repeat; }
+.banner-embers { background: #4a0f0a url(/banners/embers.svg) center / cover no-repeat; }
+.banner-starfield { background: #0b1030 url(/banners/starfield.svg) center / cover no-repeat; }
+.banner-waves { background: #08465e url(/banners/waves.svg) center / cover no-repeat; }
+.banner-runes { background: #0a2a1d url(/banners/runes.svg) center / cover no-repeat; }
+.banner-royal { background: #26104d url(/banners/royal.svg) center / cover no-repeat; }
 .banner-sheen { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.12) 50%, transparent 65%); background-size: 250% 100%; animation: sheen 7s linear infinite; }
 .mote { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fde9b0; box-shadow: 0 0 8px 2px rgb(232 195 106 / 0.7); opacity: 0; animation: mote 6s ease-in-out infinite; }
 @keyframes mote { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 0.9; } 100% { transform: translateY(-70px); opacity: 0; } }

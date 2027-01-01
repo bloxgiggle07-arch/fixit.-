@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import XpBar from "@/components/XpBar";
@@ -47,7 +48,7 @@ export default async function XpPage() {
       </ul>
 
       <h2 className="mt-8 text-lg font-bold">History</h2>
-      {events.data.length === 0 && <p className="card mt-3 text-muted">No XP yet. Post a problem or answer one.</p>}
+      {events.data.length === 0 && <Empty kind="trophy" className="mt-3">No XP yet. Post a problem or answer one.</Empty>}
       <ul className="mt-3 space-y-2">
         {events.data.map((e) => (
           <li key={e.id} className="card flex items-center justify-between gap-3 !p-3 text-sm">

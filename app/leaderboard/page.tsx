@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import TrustedBadge from "@/components/TrustedBadge";
@@ -19,7 +20,7 @@ export default async function LeaderboardPage() {
       {error ? (
         <p className="card mt-8 text-red-400">Could not load the leaderboard. Please try again.</p>
       ) : !data.length ? (
-        <p className="empty mt-8">No points earned yet.</p>
+        <Empty kind="trophy" className="mt-8">No points earned yet.</Empty>
       ) : (
         <ol className="mt-8 grid grid-cols-3 items-end gap-2 sm:gap-3">
           {data.map((u, i) => i < 3 ? (

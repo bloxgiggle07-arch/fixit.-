@@ -1,3 +1,4 @@
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import TrustedBadge from "@/components/TrustedBadge";
@@ -15,7 +16,7 @@ export default async function HelpersPage() {
     <div className="wrap py-10">
       <h1 className="page-title">Trusted Helpers</h1>
       <p className="mt-2 text-muted">Members the FIXIT owner has recognised for reliable, helpful answers.</p>
-      {data.length === 0 && <p className="empty mt-8">No Trusted Helpers yet.</p>}
+      {data.length === 0 && <Empty kind="trophy" className="mt-8">No Trusted Helpers yet.</Empty>}
       <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {data.map((u) => (
           <Link key={u.id} href={`/u/${u.username}`} className="card card-hover !p-5">

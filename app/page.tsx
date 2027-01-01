@@ -1,3 +1,5 @@
+import HeroArt from "@/components/HeroArt";
+import Empty from "@/components/Empty";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import Icon from "@/components/Icon";
@@ -30,37 +32,21 @@ export default async function HomePage() {
     <>
       <section className="relative -mt-24 overflow-hidden pt-24">
         <div aria-hidden className="hero-grid absolute inset-0" />
-        <div className={`wrap relative grid items-center gap-12 py-14 sm:py-24 ${list.length ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
-          <div className={`animate-rise text-center ${list.length ? "lg:text-left" : ""}`}>
+        <div className={`wrap relative grid items-center gap-12 py-14 sm:py-24 lg:grid-cols-[1.15fr_1fr]`}>
+          <div className={`animate-rise text-center lg:text-left`}>
             <h1 className="text-[2.75rem] font-bold leading-[1.08] sm:text-6xl lg:text-7xl">
               Stuck on something?{" "}
               <span className="green-text block pb-1">Let&apos;s fix it.</span>
             </h1>
-            <p className={`mx-auto mt-5 max-w-lg text-muted sm:text-lg ${list.length ? "lg:mx-0" : ""}`}>
+            <p className={`mx-auto mt-5 max-w-lg text-muted sm:text-lg lg:mx-0`}>
               Post an everyday problem, get practical solutions from real people, and earn reputation by helping others.
             </p>
-            <div className={`mt-8 flex flex-col justify-center gap-3 sm:flex-row ${list.length ? "lg:justify-start" : ""}`}>
+            <div className={`mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start`}>
               <Link href="/problems/new" className="btn-primary !min-h-13 !px-7 !text-base">Post a problem</Link>
               <Link href="/problems" className="btn-ghost !min-h-13 !px-7 !text-base">Help someone out</Link>
             </div>
           </div>
-          {list.length > 0 && (
-            <div className="hidden lg:block" aria-label="Just posted">
-              {list.slice(0, 3).map((p, i) => (
-                <Link key={p.id} href={`/problems/${p.id}`} style={{ marginLeft: `${i * 2}rem`, marginRight: `${(2 - i) * 2}rem`, animationDelay: `${0.12 + i * 0.1}s` }}
-                  className="card card-hover animate-rise relative mt-4 block !py-5 first:mt-0">
-                  <span aria-hidden className={`seam ${p.solution_count ? "seam-answered" : ""}`} />
-                  <span className="flex items-center gap-3">
-                    <span className="rounded-2xl bg-brand/10 p-3 text-brand"><Icon name={p.category} /></span>
-                    <span className="min-w-0">
-                      <span className="font-display block truncate font-semibold">{p.title}</span>
-                      <span className="block truncate text-xs text-muted">@{p.profiles?.username} · {p.solution_count} {p.solution_count === 1 ? "solution" : "solutions"}</span>
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
+          <HeroArt />
         </div>
       </section>
 
@@ -83,10 +69,10 @@ export default async function HomePage() {
         {latest.error ? (
           <p className="card mt-6 text-red-400">Could not load problems. Check your Supabase keys and that schema.sql has been run.</p>
         ) : list.length === 0 ? (
-          <div className="empty mt-6">
+          <Empty className="mt-6">
             <p>No problems yet. Yours can be the first.</p>
             <Link href="/problems/new" className="btn-primary mt-4">Post the first problem</Link>
-          </div>
+          </Empty>
         ) : (
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {list.map((p) => <ProblemCard key={p.id} problem={p} />)}
