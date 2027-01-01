@@ -1,3 +1,4 @@
+import UserLink from "./UserLink";
 import Link from "next/link";
 import Icon from "./Icon";
 import { formatTime } from "@/lib/time";
@@ -15,7 +16,7 @@ export default function ActivityList({ items }: { items: Activity[] }) {
   return (
     <ul className="space-y-3">
       {items.map((a) => {
-        const who = a.profiles && <Link href={`/u/${a.profiles.username}`} className="font-bold text-gold hover:underline">@{a.profiles.username}</Link>;
+        const who = a.profiles && <UserLink username={a.profiles.username} className="font-bold text-gold hover:underline">@{a.profiles.username}</UserLink>;
         return (
           <li key={a.id} className="card animate-rise flex items-start gap-3 !rounded-2xl !p-4 text-sm">
             <span className="rounded-full border border-brand/40 bg-brand/10 p-2 text-brand"><Icon name={icons[a.type]} /></span>

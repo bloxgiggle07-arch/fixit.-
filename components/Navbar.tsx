@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
 import Avatar from "./Avatar";
+import Celebrate from "./Celebrate";
 import Heartbeat from "./Heartbeat";
 import BottomNav from "./BottomNav";
 import AccountMenu from "./AccountMenu";
@@ -59,7 +60,7 @@ export default async function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 px-2 pt-2 sm:px-4 sm:pt-3">
+      <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-20 px-2 pt-2 sm:px-4 sm:pt-3">
         <nav className="glass relative mx-auto flex h-16 max-w-6xl items-center gap-2 rounded-full pl-4 pr-2.5 shadow-[0_18px_40px_-24px_#000]">
           <Link href="/" aria-label="FIXIT home"><Logo /></Link>
           <div className="ml-6 hidden items-center gap-1 text-sm lg:flex"><NavLinks /></div>
@@ -88,6 +89,7 @@ export default async function Navbar() {
         </p>
       )}
       {userId && <Heartbeat />}
+      {userId && <Celebrate userId={userId} />}
       <BottomNav username={profile?.username} />
     </>
   );

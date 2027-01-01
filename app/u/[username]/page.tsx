@@ -1,3 +1,4 @@
+import { plain } from "@/lib/plain";
 import Empty from "@/components/Empty";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -95,7 +96,7 @@ export default async function ProfilePage({ params, searchParams }: {
     body = answers.length === 0 ? <Empty kind="chat" className="mt-4">No solutions yet.</Empty> : answers.map((a) => (
       <Link key={a.id} href={`/problems/${a.problem_id}`} className="card card-hover mt-4 block break-words">
         <h3 className="font-bold">{a.problems?.title}</h3>
-        <p className="mt-2 line-clamp-2 text-sm text-muted">{a.body}</p>
+        <p className="mt-2 line-clamp-2 text-sm text-muted">{plain(a.body)}</p>
         <p className="mt-3 text-xs text-muted">▲ {a.votes}{a.accepted && " · ✓ Accepted"}</p>
       </Link>
     ));

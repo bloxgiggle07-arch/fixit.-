@@ -15,7 +15,7 @@ export default function BottomNav({ username }: { username?: string }) {
   ];
 
   return (
-    <nav aria-label="Quick links" className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 md:hidden">
+    <nav aria-label="Quick links" style={{ viewTransitionName: "site-dock" }} className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 md:hidden">
       <ul className="glass !bg-panel/95 mx-auto grid max-w-md grid-cols-5 rounded-full p-1.5 shadow-[0_18px_40px_-16px_#000]">
         {items.map((item) => {
           const active = path === item.href;

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import PhotoInput from "./PhotoInput";
+import Writer from "./Writer";
 import { photoUrl } from "@/lib/photos";
 import { createProblem, updateProblem } from "@/app/actions/content";
 import type { FormState } from "@/app/actions/auth";
@@ -28,11 +29,11 @@ export default function ProblemForm({ id, initial }: { id?: string; initial?: Va
           {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
         </select>
       </label>
-      <label className="block text-sm">
-        Description
-        <textarea name="description" required minLength={20} maxLength={5000} rows={7} defaultValue={v?.description}
-          placeholder="What happened, and what have you already tried? Use @name to mention someone." className="field mt-1" />
-      </label>
+      <div className="text-sm">
+        <label htmlFor="description">Description</label>
+        <Writer id="description" name="description" required minLength={20} maxLength={5000} rows={7} defaultValue={v?.description}
+          placeholder="What happened, and what have you already tried? Use @name to mention someone." />
+      </div>
       <PhotoInput resetKey={state} onBusy={setPreparing}
         current={initial?.image_path ? photoUrl(initial.image_path) : undefined} />
       {state.error && <p role="alert" className="text-sm text-red-400">{state.error}</p>}

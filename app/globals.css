@@ -99,7 +99,24 @@ summary::-webkit-details-marker { display: none; }
 @keyframes fx-answer { 0%, 12% { opacity: 0; transform: translateY(18px); } 24%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(18px); } }
 @keyframes fx-tick { 0%, 38% { opacity: 0; transform: scale(0); } 46% { opacity: 1; transform: scale(1.25); } 52%, 100% { opacity: 1; transform: none; } }
 
+/* ---------- A tapped problem card grows into its page ---------- */
+::view-transition-group(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-smooth); }
+::view-transition-old(.morph), ::view-transition-new(.morph) { height: 100%; object-fit: cover; object-position: top; overflow: hidden; }
+::view-transition-group(site-header), ::view-transition-group(site-dock) { z-index: 10; animation: none; }
+::view-transition-old(site-header), ::view-transition-old(site-dock) { display: none; }
+
+/* ---------- Level-up screen ---------- */
+.win { background: rgb(4 12 9 / 0.97); animation: fade 0.3s ease-out backwards; }
+.win-rays { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; margin: -80vmax; background: repeating-conic-gradient(rgb(201 166 70 / 0.11) 0 8deg, transparent 8deg 24deg); mask: radial-gradient(closest-side, #000, transparent 75%); -webkit-mask: radial-gradient(closest-side, #000, transparent 75%); animation: spin 40s linear infinite; }
+.win-medal { background: linear-gradient(145deg, #f8ecc0, #c9a646 55%, #8d6f22); box-shadow: 0 0 0 8px rgb(201 166 70 / 0.18), 0 0 70px rgb(201 166 70 / 0.75); animation: medal 0.7s var(--ease-smooth) backwards; }
+.confetti { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: confetti 3s ease-in forwards; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes medal { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } 70% { transform: scale(1.12) rotate(4deg); } }
+@keyframes confetti { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0.7; transform: translateY(105vh) rotate(620deg); } }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .confetti { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 

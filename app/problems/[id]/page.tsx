@@ -1,3 +1,5 @@
+import UserLink from "@/components/UserLink";
+import { ViewTransition } from "react";
 import Empty from "@/components/Empty";
 import Flame from "@/components/Flame";
 import Link from "next/link";
@@ -65,19 +67,20 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   return (
     <div className="wrap !max-w-3xl py-8 sm:py-12">
       <Link href="/problems" className="link">← All problems</Link>
-      <article className="card animate-rise relative mt-4 break-words !p-5 sm:!p-8">
+      <ViewTransition name={`problem-${problem.id}`} share="morph" default="none">
+      <article className="card relative mt-4 break-words !p-5 sm:!p-8">
         <span aria-hidden className={`seam ${solutions.length ? "seam-answered" : ""}`} />
         <p className="chip"><Icon name={problem.category} className="size-3.5" />{problem.category}</p>
         <h1 className="mt-4 text-2xl font-bold sm:text-4xl">{problem.title}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-muted">
           <Avatar name={problem.profiles?.username} path={problem.profiles?.avatar_path} frame={problem.profiles?.frame} />
-          <Link href={`/u/${problem.profiles?.username}`} className="hover:text-brand">@{problem.profiles?.username}</Link>
+          <UserLink username={problem.profiles?.username}>@{problem.profiles?.username}</UserLink>
           <OwnerBadge show={problem.profiles?.is_owner} />
           <TrustedBadge show={problem.profiles?.is_trusted} />
           <Flame user={problem.profiles} />
           <span>· {formatDate(problem.created_at)}</span>
         </p>
-        <p className="mt-6 whitespace-pre-wrap leading-relaxed"><RichText text={problem.description} /></p>
+        <div className="mt-6 leading-relaxed"><RichText text={problem.description} /></div>
         {problem.image_path && (
           <a href={photoUrl(problem.image_path)} target="_blank" rel="noreferrer" className="mt-6 block">
             <img src={photoUrl(problem.image_path)} alt={`Photo for: ${problem.title}`}
@@ -85,6 +88,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
           </a>
         )}
       </article>
+      </ViewTransition>
 
       <div className="mt-4 flex flex-wrap items-start gap-3 [&>div]:contents">
       <div className="flex flex-wrap items-start gap-3">
@@ -126,13 +130,13 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
             {s.accepted && <p className="chip-gold mb-3">✓ Accepted solution</p>}
             <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
               <Avatar name={s.profiles?.username} path={s.profiles?.avatar_path} frame={s.profiles?.frame} />
-              <Link href={`/u/${s.profiles?.username}`} className="hover:text-brand">@{s.profiles?.username}</Link>
+              <UserLink username={s.profiles?.username}>@{s.profiles?.username}</UserLink>
               <OwnerBadge show={s.profiles?.is_owner} />
               <TrustedBadge show={s.profiles?.is_trusted} />
               <Flame user={s.profiles} />
               <span>· {formatDate(s.created_at)}</span>
             </p>
-            <p className="mt-3 whitespace-pre-wrap"><RichText text={s.body} /></p>
+            <div className="mt-3"><RichText text={s.body} /></div>
             <div className="mt-4 flex flex-wrap items-start gap-3">
               {userId && !mine ? (
                 <ActionButton action={setVote.bind(null, s.id, !hasVoted)} pressed={hasVoted}
