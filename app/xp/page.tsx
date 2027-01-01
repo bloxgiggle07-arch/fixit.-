@@ -20,7 +20,7 @@ export default async function XpPage() {
 
   return (
     <div className="wrap !max-w-2xl py-8">
-      <h1 className="text-3xl font-black">XP and levels</h1>
+      <h1 className="page-title">XP and levels</h1>
       <div className="card mt-5"><XpBar xp={me.data.xp} level={me.data.level} /></div>
 
       <Link href="/chest" className="btn-primary mt-4 w-full">🎁 Mystery chest and Fix Streak</Link>

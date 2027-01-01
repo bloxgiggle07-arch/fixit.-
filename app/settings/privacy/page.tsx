@@ -24,8 +24,8 @@ export default async function PrivacyPage() {
 
   return (
     <div className="wrap !max-w-xl py-8">
-      <Link href="/settings" className="text-sm text-gold">← Edit profile</Link>
-      <h1 className="mt-2 text-3xl font-black">Privacy</h1>
+      <Link href="/settings" className="link">← Edit profile</Link>
+      <h1 className="page-title mt-2">Privacy</h1>
 
       <h2 className="mt-8 text-lg font-bold">Follow requests</h2>
       {requests.data.length === 0 && <p className="mt-2 text-sm text-muted">No requests waiting.</p>}

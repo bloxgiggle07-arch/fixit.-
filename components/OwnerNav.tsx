@@ -8,10 +8,10 @@ const tabs = [["/owner", "Overview"], ["/owner/users", "Members"], ["/owner/repo
 export default function OwnerNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Dashboard" className="mt-4 flex gap-2 overflow-x-auto pb-1">
+    <nav aria-label="Dashboard" className="tabs mt-4">
       {tabs.map(([href, label]) => (
         <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-          className={`chip shrink-0 !px-4 !py-2 ${path === href ? "!border-gold !text-gold" : ""}`}>{label}</Link>
+          className="tab">{label}</Link>
       ))}
     </nav>
   );

@@ -9,7 +9,7 @@ export default function AuthForm({ mode, next }: { mode: "login" | "signup"; nex
   const [state, action, pending] = useActionState<FormState, FormData>(isSignup ? signUp : signIn, {});
 
   return (
-    <form action={action} className="card animate-rise mt-8 space-y-4">
+    <form action={action} className="card animate-rise mt-8 space-y-4 text-left">
       {next && <input type="hidden" name="next" value={next} />}
       {isSignup && (
         <label className="block text-sm">

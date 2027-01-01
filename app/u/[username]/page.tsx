@@ -84,14 +84,14 @@ export default async function ProfilePage({ params, searchParams }: {
     const { data } = await supabase.from("problems").select(PROBLEM_FIELDS).eq("author_id", user.id)
       .order("created_at", { ascending: false }).limit(30);
     const problems = (data ?? []) as unknown as Problem[];
-    body = problems.length === 0 ? <p className="card mt-4 text-muted">No problems posted yet.</p> : (
+    body = problems.length === 0 ? <p className="empty mt-4">No problems posted yet.</p> : (
       <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{problems.map((p) => <ProblemCard key={p.id} problem={p} />)}</div>
     );
   } else if (tab === "solutions") {
     const { data } = await supabase.from("solutions").select("id, body, votes, accepted, problem_id, problems(title)")
       .eq("author_id", user.id).order("created_at", { ascending: false }).limit(30);
     const answers = (data ?? []) as unknown as Answer[];
-    body = answers.length === 0 ? <p className="card mt-4 text-muted">No solutions yet.</p> : answers.map((a) => (
+    body = answers.length === 0 ? <p className="empty mt-4">No solutions yet.</p> : answers.map((a) => (
       <Link key={a.id} href={`/problems/${a.problem_id}`} className="card card-hover mt-4 block break-words">
         <h3 className="font-bold">{a.problems?.title}</h3>
         <p className="mt-2 line-clamp-2 text-sm text-muted">{a.body}</p>
@@ -100,7 +100,7 @@ export default async function ProfilePage({ params, searchParams }: {
     ));
   } else if (tab === "achievements" || tab === "collectibles") {
     if (!access.see_achievements) {
-      body = <p className="card mt-4 text-muted">@{user.username} keeps this private.</p>;
+      body = <p className="empty mt-4">@{user.username} keeps this private.</p>;
     } else if (tab === "collectibles") {
       body = (
         <>
@@ -111,7 +111,7 @@ export default async function ProfilePage({ params, searchParams }: {
           </div>
           {(["card", "frame", "decoration", "badge"] as const).filter((kind) => items.some((i) => i.kind === kind)).map((kind) => (
             <section key={kind}>
-              <h2 className="mt-8 text-lg font-bold">{kind === "card" ? "Profile card frames" : kind === "frame" ? "Avatar frames" : kind === "decoration" ? "Name decorations" : "Badges"}</h2>
+              <h2 className="mt-8 text-lg font-semibold">{kind === "card" ? "Profile card frames" : kind === "frame" ? "Avatar frames" : kind === "decoration" ? "Name decorations" : "Badges"}</h2>
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {items.filter((i) => i.kind === kind).map((i) => (
                   <CollectibleCard key={i.id} item={i} unlockedAt={unlocked.get(i.id)} name={user.username} avatar={user.avatar_path} />
@@ -166,11 +166,11 @@ export default async function ProfilePage({ params, searchParams }: {
     const followers = ((recent.data ?? []) as Member[]).slice(0, 6);
     body = (
       <>
-        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="card mt-4 grid grid-cols-2 gap-y-5 !px-2 !py-5 text-center sm:grid-cols-4 sm:divide-x sm:divide-line">
           {stats.map(([label, value]) => (
-            <div key={label} className="card flex flex-col-reverse !p-4 text-center">
+            <div key={label} className="flex flex-col-reverse px-2">
               <dt className="text-xs text-muted">{label}</dt>
-              <dd className="font-display text-2xl font-black text-[var(--accent)]">{value}</dd>
+              <dd className="font-display text-3xl font-bold text-[var(--accent)]">{value}</dd>
             </div>
           ))}
         </dl>
@@ -187,7 +187,7 @@ export default async function ProfilePage({ params, searchParams }: {
         )}
         {favourites.length > 0 && (
           <section>
-            <h2 className="mt-8 text-lg font-bold">Showcase</h2>
+            <h2 className="mt-8 text-lg font-semibold">Showcase</h2>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {favourites.map((i) => <CollectibleCard key={i.id} item={i} unlockedAt={unlocked.get(i.id)} name={user.username} avatar={user.avatar_path} />)}
             </div>
@@ -195,7 +195,7 @@ export default async function ProfilePage({ params, searchParams }: {
         )}
         {followers.length > 0 && (
           <section>
-            <h2 className="mt-8 text-lg font-bold">Recent followers</h2>
+            <h2 className="mt-8 text-lg font-semibold">Recent followers</h2>
             <div className="mt-3 flex flex-wrap gap-3">
               {followers.map((f) => (
                 <Link key={f.id} href={`/u/${f.username}`} className="flex w-16 flex-col items-center gap-1 text-xs">
@@ -206,7 +206,7 @@ export default async function ProfilePage({ params, searchParams }: {
             </div>
           </section>
         )}
-        <h2 className="mt-8 text-lg font-bold">Recent activity</h2>
+        <h2 className="mt-8 text-lg font-semibold">Recent activity</h2>
         <div className="mt-3">
           {!access.see_activity ? <p className="card text-muted">Activity is private.</p>
             : feed?.data?.length ? <ActivityList items={feed.data as unknown as Activity[]} />
@@ -214,7 +214,7 @@ export default async function ProfilePage({ params, searchParams }: {
         </div>
         {mine && (suggested?.data as Member[] | undefined)?.length ? (
           <section>
-            <h2 className="mt-8 text-lg font-bold">People you might follow</h2>
+            <h2 className="mt-8 text-lg font-semibold">People you might follow</h2>
             <div className="mt-3 space-y-3">
               {(suggested!.data as Member[]).map((m) => (
                 <MemberRow key={m.id} member={m}><FollowButton userId={m.id} status={null} /></MemberRow>
@@ -230,7 +230,10 @@ export default async function ProfilePage({ params, searchParams }: {
     <div className="themed wrap !max-w-4xl py-4 sm:py-8" style={themeStyle(user.theme, user.custom_accent)} data-theme-id={user.theme}>
       <CardFrame id={user.card_frame}>
         <div className="card animate-rise !p-0 shadow-[0_0_44px_-14px_var(--accent)]">
-          <Banner look={user} className="h-36 rounded-t-2xl sm:h-56" />
+          <div className="relative">
+            <Banner look={user} className="h-40 rounded-t-3xl sm:h-64" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#102019] to-transparent" />
+          </div>
           <div className="p-5 sm:p-8">
             <div className="relative -mt-16 mb-3 flex w-fit sm:-mt-24">
               <span className="rounded-full bg-ink p-1 shadow-[0_0_28px_var(--accent)]">
@@ -238,13 +241,13 @@ export default async function ProfilePage({ params, searchParams }: {
               </span>
               {online && <span aria-label="Online" title="Online" className="absolute bottom-2 right-2 z-10 size-4 rounded-full border-2 border-ink bg-brand shadow-[0_0_10px_2px_rgba(52,211,153,0.9)]" />}
             </div>
-            <h1 className="break-words !font-sans text-2xl font-extrabold sm:text-4xl">
+            <h1 className="break-words text-2xl font-bold sm:text-4xl">
               <DecoratedName name={user.username} decoration={user.decoration} />
               <Flame user={user} /><OwnerBadge show={user.is_owner} /><TrustedBadge show={user.is_trusted} />
             </h1>
             <p className="chip mt-2">Lv {user.level} · {levelTitle(user.level)}</p>
             {user.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap break-words">{user.bio}</p>}
-            <p className="mt-3 flex gap-4 text-sm">
+            <p className="mt-3 flex flex-wrap items-center gap-4 text-sm">
               <Link href={`/u/${user.username}/followers`} className="py-1 hover:text-[var(--accent)]"><b>{access.followers}</b> <span className="text-muted">{access.followers === 1 ? "follower" : "followers"}</span></Link>
               <Link href={`/u/${user.username}/following`} className="py-1 hover:text-[var(--accent)]"><b>{access.following}</b> <span className="text-muted">following</span></Link>
               {access.follows_me && <span className="chip">Follows you</span>}
@@ -255,7 +258,7 @@ export default async function ProfilePage({ params, searchParams }: {
                   <Link href="/settings" className="btn-ghost !py-2">Edit profile</Link>
                   <Link href="/settings/appearance" className="btn-primary !py-2">Customise</Link>
                   <Link href="/settings/privacy" className="btn-ghost !py-2">Privacy</Link>
-                <Link href="/chest" className="btn-ghost !py-2">🎁 Chest{chestsLeft(user) > 0 && items.some((i) => i.rule === "chest" && !unlocked.has(i.id)) && ` (${chestsLeft(user)})`}</Link>
+                <Link href="/chest" className="btn-ghost !py-2">Chest{chestsLeft(user) > 0 && items.some((i) => i.rule === "chest" && !unlocked.has(i.id)) && ` (${chestsLeft(user)})`}</Link>
                 </>
               )}
               {viewer && !mine && (
@@ -277,10 +280,10 @@ export default async function ProfilePage({ params, searchParams }: {
       </CardFrame>
 
       {open && (
-        <nav aria-label="Profile sections" className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        <nav aria-label="Profile sections" className="tabs mt-5">
           {TABS.map(([id, label]) => (
             <Link key={id} href={`/u/${user.username}${id === "overview" ? "" : `?tab=${id}`}`} scroll={false} aria-current={tab === id ? "page" : undefined}
-              className={`chip shrink-0 !px-4 !py-2 ${tab === id ? "!border-[var(--accent)] shadow-[0_0_16px_-4px_var(--accent)]" : "opacity-75"}`}>{label}</Link>
+              className="tab aria-[current=page]:!text-[var(--accent)]">{label}</Link>
           ))}
         </nav>
       )}

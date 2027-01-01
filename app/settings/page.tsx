@@ -16,7 +16,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="wrap !max-w-xl py-12">
-      <h1 className="text-3xl font-black">Edit profile</h1>
+      <h1 className="page-title">Edit profile</h1>
       <SettingsForm initial={{
         username: data.username, bio: data.bio,
         avatar: data.avatar_path ? photoUrl(data.avatar_path, PROFILE_BUCKET) : undefined,

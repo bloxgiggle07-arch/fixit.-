@@ -25,11 +25,11 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   return (
     <div className="wrap !max-w-2xl py-10">
       {page === 1 && <LiveRefresh table="activity" seconds={30} />}
-      <h1 className="text-3xl font-black">Community activity</h1>
-      <nav aria-label="Filter" className="mt-5 flex gap-2 overflow-x-auto pb-1">
+      <h1 className="page-title">Community activity</h1>
+      <nav aria-label="Filter" className="tabs mt-5">
         {FILTERS.map(([value, label]) => (
           <Link key={label} href={href(value)} aria-current={value === type ? "page" : undefined}
-            className={`chip shrink-0 !py-2 ${value === type ? "!border-gold !text-gold" : ""}`}>{label}</Link>
+            className="tab">{label}</Link>
         ))}
       </nav>
       <div className="mt-5">

@@ -24,8 +24,8 @@ export default async function AppearancePage() {
 
   return (
     <div className="wrap !max-w-2xl py-8">
-      <Link href={`/u/${p.username}`} className="text-sm text-gold">← My profile</Link>
-      <h1 className="mt-2 text-3xl font-black">Customise</h1>
+      <Link href={`/u/${p.username}`} className="link">← My profile</Link>
+      <h1 className="page-title mt-2">Customise</h1>
       <BannerEditor initial={{ banner_path: p.banner_path, banner_preset: p.banner_preset, banner_x: p.banner_x, banner_y: p.banner_y, banner_zoom: p.banner_zoom, banner_effects: p.banner_effects }} />
       <LookForm
         initial={{ theme: p.theme, custom_accent: p.custom_accent, frame: p.frame, card_frame: p.card_frame, decoration: p.decoration, favourites: p.favourites }}

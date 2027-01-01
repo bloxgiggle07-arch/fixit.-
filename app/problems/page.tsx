@@ -27,9 +27,9 @@ export default async function ProblemsPage({ searchParams }: {
     `/problems?${new URLSearchParams({ ...(q && { q }), ...(category && { category }), page: String(p) })}`;
 
   return (
-    <div className="wrap py-12">
-      <h1 className="text-3xl font-black">Problems</h1>
-      <form key={`${q}|${category ?? ""}`} action="/problems" className="mt-6 flex flex-col gap-3 sm:flex-row">
+    <div className="wrap py-8 sm:py-12">
+      <h1 className="page-title">Problems</h1>
+      <form key={`${q}|${category ?? ""}`} action="/problems" className="card mt-6 flex flex-col gap-3 !p-3 sm:flex-row">
         <input name="q" defaultValue={q} placeholder="Search titles…" aria-label="Search" className="field" />
         <select name="category" defaultValue={category ?? ""} aria-label="Category" className="field sm:!w-48">
           <option value="">All categories</option>
@@ -38,11 +38,18 @@ export default async function ProblemsPage({ searchParams }: {
         <button className="btn-primary">Search</button>
       </form>
 
+      <nav aria-label="Categories" className="tabs mt-4">
+        <Link href="/problems" aria-current={!category ? "page" : undefined} className="tab">All</Link>
+        {CATEGORIES.map((c) => (
+          <Link key={c} href={`/problems?category=${c}`} aria-current={category === c ? "page" : undefined} className="tab">{c}</Link>
+        ))}
+      </nav>
+
       {error ? (
         <p className="card mt-8 text-red-400">Could not load problems. Please try again.</p>
       ) : rows.length === 0 ? (
-        <div className="card mt-8 text-center">
-          <p className="text-muted">Nothing found.</p>
+        <div className="empty mt-8">
+          <p>Nothing found.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Link href="/problems" className="btn-ghost">Show all</Link>
             <Link href="/problems/new" className="btn-primary">Post a problem</Link>

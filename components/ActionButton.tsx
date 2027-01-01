@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
+import Confirm from "./Confirm";
 import type { FormState } from "@/app/actions/auth";
 
 type Props = {
@@ -11,12 +12,16 @@ type Props = {
   pressed?: boolean;
 };
 
-export default function ActionButton({ action, children, className = "btn-ghost !px-3 !py-2", confirmText, pressed }: Props) {
+export default function ActionButton({ action, children, className = "btn-ghost !px-4", confirmText, pressed }: Props) {
   const [state, run, pending] = useActionState<FormState>(async () => action(), {});
+  const [asking, setAsking] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
 
   return (
-    <form action={run} onSubmit={(e) => { if (confirmText && !window.confirm(confirmText)) e.preventDefault(); }}>
-      <button disabled={pending} aria-pressed={pressed} className={className}>{children}</button>
+    <form action={run} ref={form}>
+      <button type={confirmText ? "button" : "submit"} disabled={pending} aria-pressed={pressed} className={className}
+        onClick={confirmText ? () => setAsking(true) : undefined}>{children}</button>
+      {asking && <Confirm text={confirmText!} onClose={() => setAsking(false)} onYes={() => form.current?.requestSubmit()} />}
       {state.message && <p role="status" className="mt-1 text-xs text-emerald-400">{state.message}</p>}
       {state.error && <p role="alert" className="mt-1 text-xs text-red-400">{state.error}</p>}
     </form>

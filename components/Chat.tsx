@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { checkFile, DM_FIELDS, EMOJI, friendly, upload, type Attachment } from "@/lib/dm";
 import { formatTime } from "@/lib/time";
+import Confirm from "./Confirm";
 import Files from "./DmFiles";
 import Icon from "./Icon";
 
@@ -21,6 +22,7 @@ export default function Chat({ me, other, initial, canSend }: { me: string; othe
   const [files, setFiles] = useState<File[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
   const [selected, setSelected] = useState("");
+  const [removing, setRemoving] = useState("");
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [editing, setEditing] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
@@ -97,7 +99,7 @@ export default function Chat({ me, other, initial, canSend }: { me: string; othe
     setBusy(false);
   }
 
-  const action = "cursor-pointer rounded-lg border border-gold/25 px-2.5 py-1 text-xs font-bold hover:border-brand";
+  const action = "cursor-pointer rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-bold transition hover:border-brand/60 active:scale-95";
 
   return (
     <div className="card mt-3 !p-3">
@@ -112,7 +114,7 @@ export default function Chat({ me, other, initial, canSend }: { me: string; othe
           return (
             <div key={m.id} id={`m-${m.id}`} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
               <div onClick={() => setSelected(selected === m.id ? "" : m.id)}
-                className={`animate-rise max-w-[82%] rounded-2xl px-4 py-2 text-sm ${mine ? "rounded-br-sm bg-emerald-700/70" : "rounded-bl-sm border border-gold/30 bg-ink/70"}`}>
+                className={`animate-rise max-w-[82%] rounded-3xl px-4 py-2.5 text-sm ${mine ? "rounded-br-md bg-gradient-to-br from-[#147a58] to-[#0f5e45]" : "rounded-bl-md border border-line bg-panel"}`}>
                 {m.reply_to && (
                   <button type="button" onClick={(e) => { e.stopPropagation(); document.getElementById(`m-${m.reply_to}`)?.scrollIntoView({ block: "center" }); }}
                     className="mb-1 block max-w-full cursor-pointer truncate border-l-2 border-gold pl-2 text-left text-xs text-emerald-100/70">
@@ -144,13 +146,14 @@ export default function Chat({ me, other, initial, canSend }: { me: string; othe
                   })}
                   {canSend && <button type="button" className={action} onClick={() => { setReplyTo(m); setEditing(null); setSelected(""); }}>Reply</button>}
                   {mine && <button type="button" className={action} onClick={() => { setEditing(m); setDraft(m.body); setReplyTo(null); setSelected(""); }}>Edit</button>}
-                  {mine && <button type="button" className={`${action} text-red-300`} onClick={() => confirm("Delete this message?") && run(supabase.rpc("delete_dm", { m: m.id }))}>Delete</button>}
+                  {mine && <button type="button" className={`${action} text-red-300`} onClick={() => setRemoving(m.id)}>Delete</button>}
                 </div>
               )}
             </div>
           );
         })}
       </div>
+      {removing && <Confirm text="Delete this message?" onClose={() => setRemoving("")} onYes={() => run(supabase.rpc("delete_dm", { m: removing }))} />}
       {error && <p role="alert" className="mt-2 text-sm text-red-400">{error}</p>}
       {canSend ? (
         <>
@@ -164,8 +167,8 @@ export default function Chat({ me, other, initial, canSend }: { me: string; othe
           {progress !== null && <progress value={progress} max={100} aria-label="Upload progress" className="h-1.5 w-full accent-emerald-400" />}
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="mt-3 flex items-end gap-2">
             {!editing && (
-              <label className="cursor-pointer py-3 text-lg" title="Attach files">
-                📎<input type="file" multiple className="sr-only" aria-label="Attach files" onChange={(e) => {
+              <label className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition hover:bg-white/5 hover:text-brand" title="Attach files">
+                <Icon name="clip" /><input type="file" multiple className="sr-only" aria-label="Attach files" onChange={(e) => {
                   const next = Array.from(e.target.files ?? []).slice(0, 4);
                   const bad = next.map(checkFile).find(Boolean);
                   setError(bad ?? "");
@@ -176,7 +179,7 @@ export default function Chat({ me, other, initial, canSend }: { me: string; othe
             )}
             <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} maxLength={2000}
               aria-label="Message" placeholder="Write a message…" className="field resize-none" />
-            <button disabled={busy || (!draft.trim() && !files.length)} aria-label="Send" className="btn-primary !p-3.5"><Icon name="send" /></button>
+            <button disabled={busy || (!draft.trim() && !files.length)} aria-label="Send" className="btn-primary !size-12 shrink-0 !p-0"><Icon name="send" /></button>
           </form>
         </>
       ) : (

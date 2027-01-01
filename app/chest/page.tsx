@@ -24,7 +24,7 @@ export default async function ChestPage() {
 
   return (
     <div className="wrap !max-w-2xl py-8">
-      <h1 className="text-3xl font-black">Mystery chest</h1>
+      <h1 className="page-title">Mystery chest</h1>
       <Chest left={chestsLeft(p)} complete={prizes.every((i) => unlocked.has(i.id))} username={p.username} avatar={p.avatar_path} />
       <p className="mt-3 text-sm text-muted">
         Next chest in {100 - (p.xp % 100)} XP. A best streak of every 7 days gives a bonus chest. Chests are free, and rarer items drop less often.

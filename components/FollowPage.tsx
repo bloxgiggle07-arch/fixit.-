@@ -28,12 +28,12 @@ export default async function FollowPage({ username, kind, q, page }: {
 
   return (
     <div className="wrap !max-w-2xl py-8">
-      <Link href={`/u/${username}`} className="text-sm text-gold">← @{username}</Link>
-      <h1 className="mt-2 text-3xl font-black capitalize">{kind}</h1>
-      <nav className="mt-4 flex gap-2">
+      <Link href={`/u/${username}`} className="link">← @{username}</Link>
+      <h1 className="page-title mt-2 capitalize">{kind}</h1>
+      <nav className="tabs mt-4">
         {(["followers", "following"] as const).map((k) => (
           <Link key={k} href={`/u/${username}/${k}`} aria-current={k === kind ? "page" : undefined}
-            className={`chip !px-4 !py-2 capitalize ${k === kind ? "!border-gold !text-gold" : ""}`}>{access.data[k]} {k}</Link>
+            className="tab capitalize">{access.data[k]} {k}</Link>
         ))}
       </nav>
       {!visible ? (

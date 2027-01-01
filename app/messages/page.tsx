@@ -23,20 +23,20 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   return (
     <div className="wrap !max-w-2xl py-10">
       <LiveRefresh table="messages" />
-      <h1 className="text-3xl font-black">Messages</h1>
+      <h1 className="page-title">Messages</h1>
       <form action="/messages" className="mt-5 flex gap-2">
         <input name="to" required aria-label="Username" placeholder="Start a chat: type a username" className="field" />
         <button className="btn-primary">Open</button>
       </form>
-      {rows.length === 0 && <p className="card mt-6 text-muted">No conversations yet. Open a member&apos;s profile and tap Message.</p>}
-      <ul className="mt-6 space-y-3">
+      {rows.length === 0 && <p className="empty mt-6">No conversations yet. Open a member&apos;s profile and tap Message.</p>}
+      <ul className="mt-6 space-y-2">
         {rows.map((c) => (
           <li key={c.other_id}>
-            <Link href={`/messages/${c.username}`} className={`card card-hover flex items-center gap-3 !p-4 ${c.unread ? "!border-brand/70" : ""}`}>
+            <Link href={`/messages/${c.username}`} className={`card card-hover flex items-center gap-3 !rounded-2xl !p-3.5 ${c.unread ? "!border-brand/60" : ""}`}>
               <Avatar name={c.username} path={c.avatar_path} className="size-12 text-lg" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
-                  <b className="truncate text-gold">@{c.username}</b>
+                  <b className="truncate">@{c.username}</b>
                   <span className="shrink-0 text-xs text-muted">{formatTime(c.created_at)}</span>
                 </span>
                 <span className={`block truncate text-sm ${c.unread ? "font-bold" : "text-muted"}`}>{c.sent_by_me && "You: "}{c.body}</span>

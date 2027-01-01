@@ -64,18 +64,18 @@ export default function LiveBadge({ kind, userId, initial }: { kind: keyof typeo
   return (
     <>
       <Link href={href} aria-label={`${label}, ${count} unread`}
-        className="relative rounded-xl border border-line p-2 text-gold transition hover:border-brand active:scale-90">
+        className="relative flex size-11 items-center justify-center rounded-full text-fg transition hover:bg-white/5 hover:text-brand active:scale-90">
         <Icon name={icon} className={`size-5 ${count && kind === "notifications" ? "animate-ring" : ""}`} />
         {count > 0 && (
-          <span data-testid={`unread-${kind}`} className="absolute -right-2 -top-2 min-w-5 rounded-full bg-brand px-1 text-center text-[11px] font-black leading-5 text-ink shadow-[0_0_12px_rgba(52,211,153,0.9)]">
+          <span data-testid={`unread-${kind}`} className="absolute right-0 top-0.5 min-w-5 rounded-full bg-brand px-1 text-center text-[11px] font-black leading-5 text-ink shadow-[0_0_12px_rgba(52,211,153,0.9)]">
             {count > 99 ? "99+" : count}
           </span>
         )}
       </Link>
       {toast && (
         <Link href={href} role="status" onClick={() => setToast(false)}
-          className="card animate-rise fixed inset-x-4 top-20 z-30 !border-brand/60 !bg-panel !p-4 text-center text-sm sm:left-auto sm:w-72">
-          ✨ {message}
+          className="card animate-pop fixed inset-x-4 top-24 z-30 !border-brand/60 !p-4 text-center text-sm font-semibold sm:left-auto sm:w-72">
+          {message}
         </Link>
       )}
     </>

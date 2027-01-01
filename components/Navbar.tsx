@@ -4,7 +4,9 @@ import { signOut } from "@/app/actions/auth";
 import Avatar from "./Avatar";
 import Heartbeat from "./Heartbeat";
 import BottomNav from "./BottomNav";
-import Crown from "./Crown";
+import AccountMenu from "./AccountMenu";
+import Icon from "./Icon";
+import NavLinks from "./NavLinks";
 import Logo from "./Logo";
 import MobileMenu from "./MobileMenu";
 import LiveBadge from "./LiveBadge";
@@ -29,51 +31,53 @@ export default async function Navbar() {
     suspended = Boolean(ban.data);
   }
 
-  const links = (
-    <>
-      <Link href="/problems" className="nav-link">Problems</Link>
-      <Link href="/weekly" className="nav-link">Weekly</Link>
-      <Link href="/activity" className="nav-link">Activity</Link>
-      <Link href="/helpers" className="nav-link">Helpers</Link>
-      <Link href="/leaderboard" className="nav-link">Leaderboard</Link>
-    </>
-  );
-
-  const account = userId ? (
+  const items = userId ? (
     <>
       {profile && (
-        <Link href={`/u/${profile.username}`} className="flex items-center gap-2 py-2 text-sm text-muted hover:text-white">
-          <Avatar name={profile.username} path={profile.avatar_path} frame={profile.frame} />
-          <span>@{profile.username} · <b className="text-gold">{profile.reputation} pts</b></span>
+        <Link href={`/u/${profile.username}`} className="menu-item !min-h-14">
+          <Avatar name={profile.username} path={profile.avatar_path} frame={profile.frame} className="size-9" />
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate">@{profile.username}</span>
+            <span className="text-xs text-gold">{profile.reputation} pts</span>
+          </span>
         </Link>
       )}
-      {profile?.is_owner && <Link href="/owner" className="btn-ghost !py-2"><Crown /> Dashboard</Link>}
-      <Link href="/settings" className="btn-ghost !py-2 xl:hidden">Edit profile</Link>
-      <Link href="/problems/new" className="btn-primary !py-2 xl:!hidden">Post a problem</Link>
+      {profile?.is_owner && <Link href="/owner" className="menu-item"><Icon name="crown" className="size-5 text-gold" />Dashboard</Link>}
+      <Link href="/settings" className="menu-item"><Icon name="settings" className="size-5 text-brand" />Edit profile</Link>
       <form action={signOut}>
-        <button className="btn-ghost w-full !py-2">Log out</button>
+        <button className="menu-item"><Icon name="logout" className="size-5 text-muted" />Log out</button>
       </form>
     </>
-  ) : (
+  ) : null;
+
+  const guest = (
     <>
-      <Link href="/login" className="btn-ghost !py-2">Log in</Link>
-      <Link href="/signup" className="btn-primary !py-2">Sign up</Link>
+      <Link href="/login" className="btn-ghost">Log in</Link>
+      <Link href="/signup" className="btn-primary">Sign up</Link>
     </>
   );
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-gold/20 bg-ink/80 backdrop-blur-lg">
-        <nav className="wrap flex h-16 items-center justify-between gap-3">
+      <header className="sticky top-0 z-20 px-2 pt-2 sm:px-4 sm:pt-3">
+        <nav className="glass relative mx-auto flex h-16 max-w-6xl items-center gap-2 rounded-full pl-4 pr-2.5 shadow-[0_18px_40px_-24px_#000]">
           <Link href="/" aria-label="FIXIT home"><Logo /></Link>
-          <div className="hidden items-center gap-5 text-sm xl:flex">{links}</div>
-          <div className="ml-auto flex items-center gap-3 xl:ml-0">
+          <div className="ml-6 hidden items-center gap-1 text-sm lg:flex"><NavLinks /></div>
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {userId && <LiveBadge kind="messages" userId={userId} initial={unreadMessages} />}
             {userId && <LiveBadge kind="notifications" userId={userId} initial={unread} />}
-            <div className="hidden items-center gap-3 xl:flex">{account}</div>
+            <div className="hidden items-center gap-2 lg:flex">
+              {userId ? (
+                <>
+                  <Link href="/problems/new" className="btn-primary"><Icon name="plus" className="size-4" />Post</Link>
+                  <AccountMenu trigger={<Avatar name={profile?.username} path={profile?.avatar_path} frame={profile?.frame} className="size-10" />}>{items}</AccountMenu>
+                </>
+              ) : guest}
+            </div>
             <MobileMenu>
-              {links}
-              {account}
+              <NavLinks menu />
+              <div className="my-1 h-px shrink-0 bg-line" />
+              {items ?? <div className="grid grid-cols-2 gap-2">{guest}</div>}
             </MobileMenu>
           </div>
         </nav>

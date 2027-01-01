@@ -30,8 +30,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ u
 
   return (
     <div className="wrap !max-w-2xl py-4">
-      <div className="card flex items-center gap-3 !p-3">
-        <Link href="/messages" aria-label="Back to messages" className="px-2 py-2 text-gold">←</Link>
+      <div className="card flex items-center gap-3 !rounded-full !p-2">
+        <Link href="/messages" aria-label="Back to messages" className="flex size-10 items-center justify-center rounded-full text-brand transition hover:bg-white/5">←</Link>
         <Avatar name={other.username} path={other.avatar_path} className="size-10" />
         <Link href={`/u/${other.username}`} className="min-w-0 truncate font-bold hover:text-brand">@{other.username}</Link>
         <TrustedBadge show={other.is_trusted} compact />

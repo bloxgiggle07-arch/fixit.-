@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Avatar from "@/components/Avatar";
 import Icon from "@/components/Icon";
 import ProblemCard from "@/components/ProblemCard";
 import { createClient, getUserId } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ export default async function HomePage() {
   const [userId, latest, solvers, problems, solutions, members] = await Promise.all([
     getUserId(),
     supabase.from("problems").select(PROBLEM_FIELDS).order("created_at", { ascending: false }).limit(6),
-    supabase.from("profiles").select("id, username, reputation").gt("reputation", 0)
+    supabase.from("profiles").select("id, username, reputation, avatar_path, frame").gt("reputation", 0)
       .order("reputation", { ascending: false }).limit(5),
     count("problems"),
     count("solutions"),
@@ -27,46 +28,63 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden">
+      <section className="relative -mt-24 overflow-hidden pt-24">
         <div aria-hidden className="hero-grid absolute inset-0" />
-        <div className="wrap animate-rise relative py-20 text-center sm:py-28">
-          <img src="/logo.svg" alt="" className="mx-auto mb-6 size-20 drop-shadow-[0_0_28px_rgba(52,211,153,0.7)]" />
-          <p className="chip mx-auto !px-4 !py-1.5">
-            Community-powered problem solving
-          </p>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
-            Stuck on something?{" "}
-            <span className="block bg-gradient-to-r from-emerald-200 via-brand to-emerald-500 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(52,211,153,0.45)]">Let&apos;s fix it.</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-muted sm:text-lg">
-            Post an everyday problem, get practical solutions from real people, and earn reputation by helping others.
-          </p>
-          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/problems/new" className="btn-primary">Post a problem</Link>
-            <Link href="/problems" className="btn-ghost">Help someone out</Link>
+        <div className={`wrap relative grid items-center gap-12 py-14 sm:py-24 ${list.length ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
+          <div className={`animate-rise text-center ${list.length ? "lg:text-left" : ""}`}>
+            <h1 className="text-[2.75rem] font-bold leading-[1.08] sm:text-6xl lg:text-7xl">
+              Stuck on something?{" "}
+              <span className="green-text block pb-1">Let&apos;s fix it.</span>
+            </h1>
+            <p className={`mx-auto mt-5 max-w-lg text-muted sm:text-lg ${list.length ? "lg:mx-0" : ""}`}>
+              Post an everyday problem, get practical solutions from real people, and earn reputation by helping others.
+            </p>
+            <div className={`mt-8 flex flex-col justify-center gap-3 sm:flex-row ${list.length ? "lg:justify-start" : ""}`}>
+              <Link href="/problems/new" className="btn-primary !min-h-13 !px-7 !text-base">Post a problem</Link>
+              <Link href="/problems" className="btn-ghost !min-h-13 !px-7 !text-base">Help someone out</Link>
+            </div>
           </div>
+          {list.length > 0 && (
+            <div className="hidden lg:block" aria-label="Just posted">
+              {list.slice(0, 3).map((p, i) => (
+                <Link key={p.id} href={`/problems/${p.id}`} style={{ marginLeft: `${i * 2}rem`, marginRight: `${(2 - i) * 2}rem`, animationDelay: `${0.12 + i * 0.1}s` }}
+                  className="card card-hover animate-rise relative mt-4 block !py-5 first:mt-0">
+                  <span aria-hidden className={`seam ${p.solution_count ? "seam-answered" : ""}`} />
+                  <span className="flex items-center gap-3">
+                    <span className="rounded-2xl bg-brand/10 p-3 text-brand"><Icon name={p.category} /></span>
+                    <span className="min-w-0">
+                      <span className="font-display block truncate font-semibold">{p.title}</span>
+                      <span className="block truncate text-xs text-muted">@{p.profiles?.username} · {p.solution_count} {p.solution_count === 1 ? "solution" : "solutions"}</span>
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="wrap grid grid-cols-3 gap-3">
-        {stats.map(([label, value]) => (
-          <div key={label} className="card !p-4 text-center sm:!p-6">
-            <p className="gold-text font-display text-3xl font-black sm:text-5xl">{value ?? "—"}</p>
-            <p className="mt-1 text-xs text-muted sm:text-sm">{label}</p>
-          </div>
-        ))}
+      <section className="wrap">
+        <dl className="card grid grid-cols-3 divide-x divide-line !px-0 !py-5 text-center">
+          {stats.map(([label, value]) => (
+            <div key={label} className="flex flex-col-reverse px-2">
+              <dt className="text-xs text-muted sm:text-sm">{label}</dt>
+              <dd className="font-display green-text text-3xl font-bold sm:text-5xl">{value ?? "–"}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section className="wrap mt-20">
-        <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-bold sm:text-3xl">Latest problems</h2>
-          <Link href="/problems" className="text-sm text-brand hover:underline">View all</Link>
+      <section className="wrap mt-16">
+        <div className="flex items-center justify-between">
+          <h2 className="section-title">Latest problems</h2>
+          <Link href="/problems" className="link">View all</Link>
         </div>
         {latest.error ? (
           <p className="card mt-6 text-red-400">Could not load problems. Check your Supabase keys and that schema.sql has been run.</p>
         ) : list.length === 0 ? (
-          <div className="card mt-6 text-center">
-            <p className="text-muted">No problems yet. Yours can be the first.</p>
+          <div className="empty mt-6">
+            <p>No problems yet. Yours can be the first.</p>
             <Link href="/problems/new" className="btn-primary mt-4">Post the first problem</Link>
           </div>
         ) : (
@@ -76,45 +94,53 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="wrap mt-20">
-        <h2 className="text-2xl font-bold sm:text-3xl">Browse by category</h2>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="wrap mt-16">
+        <h2 className="section-title">Browse by category</h2>
+        <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
           {CATEGORIES.map((c) => (
-            <Link key={c} href={`/problems?category=${c}`} className="card card-hover flex flex-col items-center gap-2 !p-5 text-sm font-bold">
-              <Icon name={c} className="size-8 text-gold drop-shadow-[0_0_8px_rgba(232,195,106,0.6)]" />{c}
+            <Link key={c} href={`/problems?category=${c}`} className="card card-hover group flex flex-col items-center gap-2 !rounded-2xl !px-1 !py-4 text-xs font-bold">
+              <span className="rounded-full bg-brand/10 p-2.5 text-brand transition group-hover:bg-brand group-hover:text-ink"><Icon name={c} className="size-6" /></span>
+              {c}
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="wrap mt-20">
-        <h2 className="text-2xl font-bold sm:text-3xl">How it works</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            ["1. Post", "Describe what's wrong and what you've tried. Earn 1 point."],
-            ["2. Solve", "Share what worked for you. Earn 2 points when your answer is accepted as correct."],
-            ["3. Climb", "Your points place you on the leaderboard."],
-          ].map(([title, text]) => (
-            <div key={title} className="card">
-              <h3 className="font-bold text-gold">{title}</h3>
-              <p className="mt-2 text-sm text-muted">{text}</p>
-            </div>
-          ))}
+      <section className="wrap mt-16 grid gap-4 lg:grid-cols-2">
+        <div className="card">
+          <h2 className="section-title">How it works</h2>
+          <ol className="mt-6">
+            {[
+              ["Post", "Describe what's wrong and what you've tried. Earn 1 point."],
+              ["Solve", "Share what worked for you. Earn 2 points when your answer is accepted as correct."],
+              ["Climb", "Your points place you on the leaderboard."],
+            ].map(([title, text], i) => (
+              <li key={title} className="relative flex gap-4 pb-6 last:pb-0 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:bottom-1 [&:not(:last-child)]:before:left-[1.1rem] [&:not(:last-child)]:before:top-10 [&:not(:last-child)]:before:w-px [&:not(:last-child)]:before:bg-gradient-to-b [&:not(:last-child)]:before:from-brand [&:not(:last-child)]:before:to-transparent">
+                <span className="font-display flex size-9 shrink-0 items-center justify-center rounded-full border border-brand/40 bg-brand/10 text-sm font-bold text-brand">{i + 1}</span>
+                <span>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="text-sm text-muted">{text}</p>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
-      </section>
 
-      <section className="wrap mt-20">
         <div className="card">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold">Top solvers</h2>
-            <Link href="/leaderboard" className="text-sm text-brand hover:underline">Leaderboard</Link>
+            <h2 className="section-title">Top solvers</h2>
+            <Link href="/leaderboard" className="link">Leaderboard</Link>
           </div>
           {solvers.data?.length ? (
-            <ol className="mt-4 divide-y divide-line">
+            <ol className="mt-4 space-y-1">
               {solvers.data.map((u, i) => (
-                <li key={u.id} className="flex justify-between py-3">
-                  <Link href={`/u/${u.username}`} className="hover:text-brand">#{i + 1} @{u.username}</Link>
-                  <b className="text-brand">{u.reputation} pts</b>
+                <li key={u.id}>
+                  <Link href={`/u/${u.username}`} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-brand/10">
+                    <span className={`font-display w-6 text-center font-bold ${i === 0 ? "text-gold" : "text-muted"}`}>{i + 1}</span>
+                    <Avatar name={u.username} path={u.avatar_path} frame={u.frame} className="size-9" />
+                    <span className="min-w-0 flex-1 truncate font-semibold">@{u.username}</span>
+                    <b className="shrink-0 text-sm text-gold">{u.reputation} pts</b>
+                  </Link>
                 </li>
               ))}
             </ol>
@@ -125,9 +151,11 @@ export default async function HomePage() {
       </section>
 
       {!userId && (
-        <section className="wrap mt-20 text-center">
-          <h2 className="text-3xl font-black">Ready to fix something?</h2>
-          <Link href="/signup" className="btn-primary mt-6">Join FIXIT free</Link>
+        <section className="wrap mt-16">
+          <div className="card !border-brand/30 !py-12 text-center">
+            <h2 className="text-3xl font-bold">Ready to fix something?</h2>
+            <Link href="/signup" className="btn-primary mt-6">Join FIXIT free</Link>
+          </div>
         </section>
       )}
     </>

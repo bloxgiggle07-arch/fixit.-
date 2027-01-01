@@ -62,11 +62,12 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
   }
 
   return (
-    <div className="wrap !max-w-3xl py-12">
-      <Link href="/problems" className="text-sm text-brand hover:underline">← All problems</Link>
-      <article className="animate-rise mt-4 break-words">
+    <div className="wrap !max-w-3xl py-8 sm:py-12">
+      <Link href="/problems" className="link">← All problems</Link>
+      <article className="card animate-rise relative mt-4 break-words !p-5 sm:!p-8">
+        <span aria-hidden className={`seam ${solutions.length ? "seam-answered" : ""}`} />
         <p className="chip"><Icon name={problem.category} className="size-3.5" />{problem.category}</p>
-        <h1 className="mt-3 text-2xl font-black sm:text-4xl">{problem.title}</h1>
+        <h1 className="mt-4 text-2xl font-bold sm:text-4xl">{problem.title}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-muted">
           <Avatar name={problem.profiles?.username} path={problem.profiles?.avatar_path} frame={problem.profiles?.frame} />
           <Link href={`/u/${problem.profiles?.username}`} className="hover:text-brand">@{problem.profiles?.username}</Link>
@@ -84,7 +85,8 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
         )}
       </article>
 
-      <div className="mt-5 flex flex-wrap items-start gap-3">
+      <div className="mt-4 flex flex-wrap items-start gap-3 [&>div]:contents">
+      <div className="flex flex-wrap items-start gap-3">
         <ShareButton title={problem.title} />
         {userId && !isOwner && (
           <ActionButton action={reportProblem.bind(null, problem.id)} confirmText="Report this problem as harmful or spam?">
@@ -94,7 +96,7 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
       </div>
 
       {isOwner && (
-        <div className="mt-3 flex flex-wrap items-start gap-3">
+        <div className="flex flex-wrap items-start gap-3">
           <Link href={`/problems/${problem.id}/edit`} className="btn-ghost !px-3 !py-2">Edit</Link>
           {!answeredByOthers && (
             <ActionButton action={deleteProblem.bind(null, problem.id)} confirmText="Delete this problem?">
@@ -105,21 +107,22 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
       )}
 
       {siteOwner && (!isOwner || answeredByOthers) && (
-        <div className="mt-3">
+        <div>
           <ActionButton action={deleteProblem.bind(null, problem.id)} confirmText="Owner: delete this problem and all its solutions?">
             <Crown /> Delete problem
           </ActionButton>
         </div>
       )}
+      </div>
 
-      <h2 className="mt-12 text-xl font-bold">Solutions ({solutions.length})</h2>
-      {solutions.length === 0 && <p className="mt-3 text-muted">No solutions yet. Can you help?</p>}
+      <h2 className="section-title mt-12">Solutions ({solutions.length})</h2>
+      {solutions.length === 0 && <p className="empty mt-4">No solutions yet. Can you help?</p>}
       {solutions.map((s) => {
         const mine = userId === s.author_id;
         const hasVoted = voted.has(s.id);
         return (
-          <div key={s.id} className={`card mt-4 break-words ${s.accepted ? "!border-brand/80 shadow-[0_0_28px_rgba(52,211,153,0.25)]" : ""}`}>
-            {s.accepted && <p className="mb-2 text-sm font-semibold text-emerald-400">✓ Accepted solution</p>}
+          <div key={s.id} className={`card relative mt-4 break-words !p-5 sm:!p-6 ${s.accepted ? "!border-gold/70 shadow-[0_0_36px_-10px_rgba(201,166,70,0.55)]" : ""}`}>
+            {s.accepted && <p className="chip-gold mb-3">✓ Accepted solution</p>}
             <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
               <Avatar name={s.profiles?.username} path={s.profiles?.avatar_path} frame={s.profiles?.frame} />
               <Link href={`/u/${s.profiles?.username}`} className="hover:text-brand">@{s.profiles?.username}</Link>

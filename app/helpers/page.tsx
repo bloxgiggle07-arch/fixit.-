@@ -13,9 +13,9 @@ export default async function HelpersPage() {
 
   return (
     <div className="wrap py-10">
-      <h1 className="text-3xl font-black">Trusted Helpers</h1>
+      <h1 className="page-title">Trusted Helpers</h1>
       <p className="mt-2 text-muted">Members the FIXIT owner has recognised for reliable, helpful answers.</p>
-      {data.length === 0 && <p className="card mt-8 text-muted">No Trusted Helpers yet.</p>}
+      {data.length === 0 && <p className="empty mt-8">No Trusted Helpers yet.</p>}
       <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {data.map((u) => (
           <Link key={u.id} href={`/u/${u.username}`} className="card card-hover !p-5">

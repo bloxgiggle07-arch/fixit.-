@@ -29,16 +29,16 @@ export default async function WeeklyPage() {
 
   return (
     <div className="wrap !max-w-2xl py-8">
-      <div className="card animate-rise !border-gold/50 text-center shadow-[0_0_40px_-10px_rgba(232,195,106,0.45)]">
+      <div className="card animate-rise !border-gold/50 !py-8 text-center shadow-[0_0_50px_-16px_rgba(201,166,70,0.7)]">
         <Icon name="trophy" className="size-12 text-gold drop-shadow-[0_0_14px_rgba(232,195,106,0.8)]" />
-        <h1 className="mt-2 text-2xl font-black sm:text-3xl">{info.data?.title ?? "Weekly Helper Challenge"}</h1>
+        <h1 className="mt-2 page-title">{info.data?.title ?? "Weekly Helper Challenge"}</h1>
         <p className="mt-2 text-sm text-muted">Reward: {info.data?.prize ?? "Weekly Champion badge"}</p>
         <Countdown end={weekEnd(week)} />
       </div>
 
       {latest && (
         <div className="card mt-4 !p-4 text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-gold">Latest winners · week of {formatDate(latest[0])}</p>
+          <p className="text-sm font-bold text-gold">Latest winners · week of {formatDate(latest[0])}</p>
           <p className="mt-2 flex flex-wrap justify-center gap-2">
             {latest[1].map((w) => (
               <Link key={w.rank} href={`/u/${w.profiles?.username}`} className="chip">{["🥇", "🥈", "🥉"][w.rank - 1]} @{w.profiles?.username}</Link>
@@ -47,9 +47,9 @@ export default async function WeeklyPage() {
         </div>
       )}
 
-      <h2 className="mt-10 text-xl font-bold">Top helpers this week</h2>
+      <h2 className="section-title mt-10">Top helpers this week</h2>
       {rows.length === 0 ? (
-        <p className="card mt-4 text-muted">No points yet this week. Answer a problem and get there first.</p>
+        <p className="empty mt-4">No points yet this week. Answer a problem and get there first.</p>
       ) : (
         <ol className="card mt-4 divide-y divide-line !py-2">
           {rows.slice(0, 20).map((r, i) => (
@@ -76,7 +76,7 @@ export default async function WeeklyPage() {
         </ul>
       </div>
 
-      <h2 className="mt-10 text-xl font-bold">Past results</h2>
+      <h2 className="section-title mt-10">Past results</h2>
       {weeks.size === 0 && <p className="mt-3 text-muted">The first winners appear when this week ends.</p>}
       {[...weeks].map(([start, winners]) => (
         <div key={start} className="card mt-4 !p-4">

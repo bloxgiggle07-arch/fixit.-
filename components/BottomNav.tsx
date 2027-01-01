@@ -15,18 +15,18 @@ export default function BottomNav({ username }: { username?: string }) {
   ];
 
   return (
-    <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-20 border-t border-gold/20 bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
-      <ul className="grid grid-cols-5">
+    <nav aria-label="Quick links" className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 md:hidden">
+      <ul className="glass !bg-panel/95 mx-auto grid max-w-md grid-cols-5 rounded-full p-1.5 shadow-[0_18px_40px_-16px_#000]">
         {items.map((item) => {
           const active = path === item.href;
           const post = item.icon === "plus";
           return (
             <li key={item.label}>
               <Link href={item.href} aria-current={active ? "page" : undefined}
-                className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition active:scale-90 ${active ? "text-brand" : "text-muted"}`}>
-                <span className={post ? "-mt-6 rounded-full border border-gold/60 bg-gradient-to-br from-emerald-400 to-emerald-700 p-3 text-ink shadow-[0_0_24px_rgba(52,211,153,0.55)]" : active ? "drop-shadow-[0_0_8px_rgba(52,211,153,0.9)]" : ""}>
-                  <Icon name={item.icon} className="size-5" />
-                </span>
+                className={`flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-bold transition duration-200 active:scale-90 ${
+                  post ? "bg-gradient-to-br from-brand to-emerald text-[#04140d] shadow-[0_0_22px_-4px_rgba(52,211,153,0.8)]"
+                    : active ? "bg-brand/15 text-brand" : "text-muted"}`}>
+                <Icon name={item.icon} className="size-5" />
                 {item.label}
               </Link>
             </li>
