@@ -44,6 +44,7 @@ export default async function Navbar() {
         </Link>
       )}
       {profile?.is_owner && <Link href="/owner" className="menu-item"><Icon name="crown" className="size-5 text-gold" />Dashboard</Link>}
+      <Link href="/welcome" className="menu-item"><Icon name="compass" className="size-5 text-brand" />My topics</Link>
       <Link href="/settings" className="menu-item"><Icon name="settings" className="size-5 text-brand" />Edit profile</Link>
       <form action={signOut}>
         <button className="menu-item"><Icon name="logout" className="size-5 text-muted" />Log out</button>

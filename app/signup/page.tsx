@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AuthForm from "@/components/AuthForm";
 
 export const metadata = { title: "Sign up" };
@@ -9,6 +10,7 @@ export default function SignupPage() {
       <h1 className="page-title">Join FIXIT</h1>
       <p className="mt-2 text-muted">Create an account to post problems and share fixes.</p>
       <AuthForm mode="signup" />
+      <p className="mt-4 text-sm text-muted">By joining you agree to the <Link href="/rules" className="link">community rules</Link>.</p>
     </div>
   );
 }

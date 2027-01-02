@@ -32,7 +32,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (!data.session) return { message: "Check your email and click the link to confirm your account." };
 
   revalidatePath("/", "layout");
-  redirect("/problems");
+  redirect("/welcome");
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {

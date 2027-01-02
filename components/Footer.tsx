@@ -12,6 +12,7 @@ export default function Footer() {
         <div className="flex flex-wrap gap-x-6 gap-y-2 font-semibold">
           <Link href="/problems" className="transition hover:text-brand">Problems</Link>
           <Link href="/leaderboard" className="transition hover:text-brand">Leaderboard</Link>
+          <Link href="/rules" className="transition hover:text-brand">Community rules</Link>
           <Link href="/problems/new" className="transition hover:text-brand">Post a problem</Link>
         </div>
       </div>

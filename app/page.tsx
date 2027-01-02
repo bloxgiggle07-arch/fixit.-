@@ -1,4 +1,5 @@
 import HeroArt from "@/components/HeroArt";
+import { topicsOf } from "@/lib/topics";
 import Empty from "@/components/Empty";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
@@ -27,6 +28,16 @@ export default async function HomePage() {
     ["Solutions shared", solutions.count],
     ["Members", members.count],
   ] as const;
+
+  const me = userId ? (await supabase.auth.getUser()).data.user : null;
+  const topics = topicsOf(me?.user_metadata);
+  const mine = topics.length
+    ? await supabase.from("problems").select(PROBLEM_FIELDS).in("category", topics).neq("author_id", userId!)
+        .order("created_at", { ascending: false }).limit(3)
+    : null;
+  // The same card twice on one page would confuse the card-to-page animation, so these leave the latest list.
+  const forYou = (mine?.data ?? []) as unknown as Problem[];
+  const shown = new Set(forYou.map((p) => p.id));
 
   return (
     <>
@@ -61,6 +72,27 @@ export default async function HomePage() {
         </dl>
       </section>
 
+      {userId && topics.length === 0 && (
+        <section className="wrap mt-6">
+          <Link href="/welcome" className="card card-hover flex items-center justify-between gap-3 !rounded-2xl !px-5 !py-4">
+            <span className="font-semibold">Pick your topics to see problems you care about</span>
+            <span className="link shrink-0">Start</span>
+          </Link>
+        </section>
+      )}
+
+      {forYou.length > 0 && (
+        <section className="wrap mt-16">
+          <div className="flex items-center justify-between">
+            <h2 className="section-title">In your topics</h2>
+            <Link href="/welcome" className="link">Change topics</Link>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {forYou.map((p) => <ProblemCard key={p.id} problem={p} />)}
+          </div>
+        </section>
+      )}
+
       <section className="wrap mt-16">
         <div className="flex items-center justify-between">
           <h2 className="section-title">Latest problems</h2>
@@ -75,7 +107,7 @@ export default async function HomePage() {
           </Empty>
         ) : (
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {list.map((p) => <ProblemCard key={p.id} problem={p} />)}
+            {list.filter((p) => !shown.has(p.id)).map((p) => <ProblemCard key={p.id} problem={p} />)}
           </div>
         )}
       </section>
