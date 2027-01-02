@@ -80,6 +80,35 @@ summary::-webkit-details-marker { display: none; }
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 70% 80% at 50% 0%, #000, transparent 75%);
 }
+/* ---------- Circuit lines behind the hero ---------- */
+.circuit { mask-image: linear-gradient(#000 55%, transparent); -webkit-mask-image: linear-gradient(#000 55%, transparent); }
+.pulse { stroke-dasharray: 9 200; stroke-dashoffset: 9; animation: pulse-run 7s linear infinite; }
+@keyframes pulse-run { 0% { stroke-dashoffset: 9; } 32%, 100% { stroke-dashoffset: -100; } }
+
+/* ---------- Cards: pointer spotlight, and a light that traces the edge once ---------- */
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.card-hover::before, .card-hover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
+.card-hover { position: relative; }
+.card-hover::before { z-index: 1; background: radial-gradient(15rem circle at var(--mx, 50%) var(--my, 50%), rgb(110 231 183 / 0.13), transparent 65%); transition: opacity 0.35s; }
+.card-hover[data-lit]::before { opacity: 1; }
+.card-hover::after { z-index: 2; padding: 1.5px; background: conic-gradient(from var(--angle), transparent 0 68%, #34d399 82%, #f3e2a4 90%, transparent 92%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); }
+/* Separate rule: inside the one above, the build reorders it and the mask shorthand wipes it out. */
+.card-hover::after { mask-composite: exclude; }
+.card-hover[data-trace]::after { animation: trace 0.95s ease-in-out; }
+@keyframes trace { 0% { --angle: 0deg; opacity: 0; } 15%, 80% { opacity: 1; } 100% { --angle: 360deg; opacity: 0; } }
+
+/* ---------- Opening logo ---------- */
+.boot { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: #07130f; animation: boot-out 0.3s ease-in 1s forwards; }
+.booted .boot { display: none; }
+.boot svg { filter: drop-shadow(0 0 14px rgb(52 211 153 / 0.55)); }
+.boot-shield, .boot-tick { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.6s var(--ease-smooth) forwards; }
+.boot-tick { animation-delay: 0.4s; animation-duration: 0.35s; }
+.boot-name { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.3em; padding-left: 0.3em; color: #f0f7f2; animation: rise 0.45s var(--ease-smooth) 0.45s backwards; }
+.boot-name b { color: #34d399; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+
 /* The seam down the side of a problem: green while it needs a fix, gold once people have answered. */
 .seam { position: absolute; left: 0; top: 1.25rem; bottom: 1.25rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-brand); box-shadow: 0 0 14px rgb(52 211 153 / 0.8); }
 .seam-answered { background: var(--color-gold); box-shadow: 0 0 14px rgb(201 166 70 / 0.7); }
@@ -123,7 +152,7 @@ summary::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  .confetti { display: none; }
+  .confetti, .boot, .pulse { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 

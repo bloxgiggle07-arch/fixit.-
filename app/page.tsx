@@ -2,6 +2,8 @@ import { catStyle } from "@/lib/categories";
 import CategoryArt from "@/components/CategoryArt";
 import HeroArt from "@/components/HeroArt";
 import { topicsOf } from "@/lib/topics";
+import Circuit from "@/components/Circuit";
+import Decode from "@/components/Decode";
 import Empty from "@/components/Empty";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
@@ -44,11 +46,12 @@ export default async function HomePage() {
     <>
       <section className="relative -mt-24 overflow-hidden pt-24">
         <div aria-hidden className="hero-grid absolute inset-0" />
+        <Circuit />
         <div className={`wrap relative grid items-center gap-12 py-14 sm:py-24 lg:grid-cols-[1.15fr_1fr]`}>
           <div className={`animate-rise text-center lg:text-left`}>
             <h1 className="text-[2.75rem] font-bold leading-[1.08] sm:text-6xl lg:text-7xl">
               Stuck on something?{" "}
-              <span className="green-text block pb-1">Let&apos;s fix it.</span>
+              <Decode text="Let's fix it." className="green-text pb-1" />
             </h1>
             <p className={`mx-auto mt-5 max-w-lg text-muted sm:text-lg lg:mx-0`}>
               Post an everyday problem, get practical solutions from real people, and earn reputation by helping others.
