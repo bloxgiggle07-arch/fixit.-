@@ -15,6 +15,9 @@
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-rise: rise 0.45s var(--ease-smooth) backwards;
   --animate-page: page 0.35s var(--ease-smooth) backwards;
+  --animate-fade: fade 0.25s ease-out backwards;
+  --animate-sheet: sheet 0.36s var(--ease-smooth) backwards;
+  @keyframes sheet { from { transform: translateY(100%); } }
   --animate-pop: pop 0.22s var(--ease-smooth) backwards;
   --animate-ring: ring 3s ease-in-out infinite;
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
@@ -83,6 +86,10 @@ summary::-webkit-details-marker { display: none; }
 
 .confirm { margin: auto; width: min(23rem, calc(100vw - 2rem)); border-radius: 1.5rem; border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-fg); padding: 1.5rem; box-shadow: 0 30px 80px -20px #000; }
 .confirm[open] { animation: rise 0.28s var(--ease-smooth); }
+@media (max-width: 639px) {
+  .confirm { margin: auto auto 0; width: 100%; max-width: 100%; border-width: 1px 0 0; border-radius: 2rem 2rem 0 0; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+  .confirm[open] { animation: sheet 0.36s var(--ease-smooth); }
+}
 .confirm::backdrop { background: rgb(3 10 7 / 0.72); backdrop-filter: blur(4px); }
 
 /* ---------- Homepage drawing: one 8s story. The resting state (no animation) is "solved". ---------- */

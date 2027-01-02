@@ -1,7 +1,8 @@
 "use client";
 
+import { catStyle } from "@/lib/categories";
 import { useActionState } from "react";
-import Icon from "./Icon";
+import CategoryArt from "./CategoryArt";
 import { saveTopics } from "@/app/actions/welcome";
 import type { FormState } from "@/app/actions/auth";
 import { CATEGORIES } from "@/lib/constants";
@@ -14,9 +15,9 @@ export default function TopicPicker({ chosen }: { chosen: string[] }) {
       <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <legend className="sr-only">Topics</legend>
         {CATEGORIES.map((c) => (
-          <label key={c} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-line bg-ink/50 px-3 text-sm font-bold transition has-checked:border-brand has-checked:bg-brand/15 has-checked:text-brand has-focus-visible:outline-2 has-focus-visible:outline-brand">
+          <label key={c} style={catStyle(c)} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-line bg-ink/50 px-3 text-sm font-bold transition has-checked:border-[var(--cat)] has-checked:bg-[color-mix(in_srgb,var(--cat)_16%,transparent)] has-checked:text-[var(--cat)] has-focus-visible:outline-2 has-focus-visible:outline-brand">
             <input type="checkbox" name="topic" value={c} defaultChecked={chosen.includes(c)} className="sr-only" />
-            <Icon name={c} className="size-5" />
+            <CategoryArt name={c} className="size-7" />
             {c}
           </label>
         ))}

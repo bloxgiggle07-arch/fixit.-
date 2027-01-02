@@ -1,3 +1,4 @@
+import { catStyle } from "@/lib/categories";
 import Empty from "@/components/Empty";
 import Link from "next/link";
 import ProblemCard from "@/components/ProblemCard";
@@ -42,7 +43,9 @@ export default async function ProblemsPage({ searchParams }: {
       <nav aria-label="Categories" className="tabs mt-4">
         <Link href="/problems" aria-current={!category ? "page" : undefined} className="tab">All</Link>
         {CATEGORIES.map((c) => (
-          <Link key={c} href={`/problems?category=${c}`} aria-current={category === c ? "page" : undefined} className="tab">{c}</Link>
+          <Link key={c} href={`/problems?category=${c}`} aria-current={category === c ? "page" : undefined} style={catStyle(c)} className="tab inline-flex items-center gap-2 aria-[current=page]:!text-[var(--cat)]">
+            <span aria-hidden className="size-2 rounded-full bg-[var(--cat)]" />{c}
+          </Link>
         ))}
       </nav>
 

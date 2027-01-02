@@ -1,5 +1,7 @@
 "use client";
 
+import { useSwipeDown } from "./useSwipeDown";
+import Grabber from "./Grabber";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -24,6 +26,7 @@ export default function UserLink({ username, className = "hover:text-brand", chi
   const [busy, setBusy] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const path = usePathname();
+  const swipe = useSwipeDown(panel, () => setAt(null));
   const href = `/u/${username?.toLowerCase()}`;
 
   useEffect(() => setAt(null), [path]);
@@ -74,7 +77,8 @@ export default function UserLink({ username, className = "hover:text-brand", chi
       <Link href={href} className={className} onClick={open} aria-haspopup="dialog">{children}</Link>
       {at && createPortal(
         <div ref={panel} role="dialog" aria-label={`@${username} profile card`} style={{ "--top": `${at.top}px`, "--left": `${at.left}px` } as React.CSSProperties}
-          className="animate-pop fixed inset-x-2 bottom-24 z-40 rounded-3xl border border-line bg-panel p-4 text-left text-sm text-fg shadow-[0_30px_70px_-20px_#000] sm:inset-x-auto sm:bottom-auto sm:left-[var(--left)] sm:top-[var(--top)] sm:w-72">
+          className="sm:animate-pop fixed inset-x-0 bottom-0 z-40 rounded-t-[2rem] border border-b-0 border-line bg-panel p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] max-sm:animate-sheet text-left text-sm text-fg shadow-[0_30px_70px_-20px_#000] sm:inset-x-auto sm:bottom-auto sm:rounded-3xl sm:border-b sm:pb-4 sm:left-[var(--left)] sm:top-[var(--top)] sm:w-72">
+          <Grabber {...swipe} />
           {!card || card.username !== username?.toLowerCase() ? (
             <p className="text-muted">{error || "Loading…"}</p>
           ) : (

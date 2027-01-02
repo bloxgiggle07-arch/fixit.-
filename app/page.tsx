@@ -1,9 +1,10 @@
+import { catStyle } from "@/lib/categories";
+import CategoryArt from "@/components/CategoryArt";
 import HeroArt from "@/components/HeroArt";
 import { topicsOf } from "@/lib/topics";
 import Empty from "@/components/Empty";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
-import Icon from "@/components/Icon";
 import ProblemCard from "@/components/ProblemCard";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { CATEGORIES, PROBLEM_FIELDS, type Problem } from "@/lib/constants";
@@ -116,8 +117,8 @@ export default async function HomePage() {
         <h2 className="section-title">Browse by category</h2>
         <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
           {CATEGORIES.map((c) => (
-            <Link key={c} href={`/problems?category=${c}`} className="card card-hover group flex flex-col items-center gap-2 !rounded-2xl !px-1 !py-4 text-xs font-bold">
-              <span className="rounded-full bg-brand/10 p-2.5 text-brand transition group-hover:bg-brand group-hover:text-ink"><Icon name={c} className="size-6" /></span>
+            <Link key={c} href={`/problems?category=${c}`} style={catStyle(c)} className="card card-hover group flex flex-col items-center gap-2 !rounded-2xl !px-1 !py-4 text-xs font-bold hover:!border-[var(--cat)]">
+              <span className="rounded-2xl bg-[color-mix(in_srgb,var(--cat)_14%,transparent)] p-2 transition duration-300 ease-smooth group-hover:-rotate-6 group-hover:scale-110"><CategoryArt name={c} className="size-11" /></span>
               {c}
             </Link>
           ))}

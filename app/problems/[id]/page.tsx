@@ -1,3 +1,5 @@
+import { catStyle } from "@/lib/categories";
+import CategoryArt from "@/components/CategoryArt";
 import UserLink from "@/components/UserLink";
 import { ViewTransition } from "react";
 import Empty from "@/components/Empty";
@@ -7,7 +9,6 @@ import { notFound } from "next/navigation";
 import ActionButton from "@/components/ActionButton";
 import ShareButton from "@/components/ShareButton";
 import Avatar from "@/components/Avatar";
-import Icon from "@/components/Icon";
 import RichText from "@/components/RichText";
 import TrustedBadge from "@/components/TrustedBadge";
 import Crown from "@/components/Crown";
@@ -70,7 +71,10 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
       <ViewTransition name={`problem-${problem.id}`} share="morph" default="none">
       <article className="card relative mt-4 break-words !p-5 sm:!p-8">
         <span aria-hidden className={`seam ${solutions.length ? "seam-answered" : ""}`} />
-        <p className="chip"><Icon name={problem.category} className="size-3.5" />{problem.category}</p>
+        <p style={catStyle(problem.category)} className="flex items-center gap-3 text-sm font-extrabold text-[var(--cat)]">
+          <span className="rounded-2xl bg-[color-mix(in_srgb,var(--cat)_14%,transparent)] p-2"><CategoryArt name={problem.category} className="size-10" /></span>
+          {problem.category}
+        </p>
         <h1 className="mt-4 text-2xl font-bold sm:text-4xl">{problem.title}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-muted">
           <Avatar name={problem.profiles?.username} path={problem.profiles?.avatar_path} frame={problem.profiles?.frame} />
